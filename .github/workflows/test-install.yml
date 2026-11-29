@@ -19,8 +19,8 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
+      # No `version:`: the action reads `packageManager` from package.json, and
+      # naming both fails with "Multiple versions of pnpm specified" (QA F28).
       - uses: pnpm/action-setup@v4
-        with:
-          version: latest
       - name: Install dependencies
         run: pnpm i
