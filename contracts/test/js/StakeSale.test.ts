@@ -19,7 +19,7 @@ const {deployAll} = setupFixtures(provider);
  * WHAT IS AT RISK IS THE ONLY THING THAT CHANGES ON THIS BRANCH. Upstream the
  * call mints an ERC20 and credits a reserve; here it mints an avatar straight
  * into the game's custody. The arguments, the value split and the exactness of
- * the payment check are the same, which is why `$lib/game/acquire` and this
+ * the payment check are the same, which is why `#lib/game/acquire` and this
  * game's `placement/acquisition.ts` do not have to know which one they are
  * talking to.
  *
