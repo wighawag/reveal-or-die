@@ -4,7 +4,7 @@
 	"private": true,
 	"type": "module",
 	"lan": {
-		"pnpmDepsHash": "sha256-Rn9Gr7M4tFu/uZv9NcuG36L38PmMyLohTsdA6lYodAE=",
+		"pnpmDepsHash": "sha256-QgEqPojuEF5yqmKWnOQtLeLMgy7lENqhbL1WocGgStU=",
 		"preBuild": "(cd contracts && pnpm generate_areas)",
 		"name": "reveal-or-die"
 	},
