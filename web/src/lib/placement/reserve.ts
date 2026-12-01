@@ -16,14 +16,14 @@
  * "you have nothing to play with", it just means an avatar rather than tokens.
  *
  * IT DERIVES RATHER THAN READING. The chain read it would need is the one the
- * identity provider already makes (`$lib/game/identity`), and doing it twice
+ * identity provider already makes (`#lib/game/identity.js`), and doing it twice
  * would be two polls of the same state that can disagree for a frame - with
  * the gate and the board drawn from different answers. The identity store is
  * the authority on custody, because on this branch custody IS identity.
  */
 import {derived, get, type Readable} from 'svelte/store';
-import type {Context} from '$lib/context/types';
-import {onchainIdentity, type ActiveIdentityStore} from '$lib/game/identity';
+import type {Context} from '#lib/context/types.js';
+import {onchainIdentity, type ActiveIdentityStore} from '#lib/game/identity.js';
 import type {PlacementConfig} from './config';
 
 export type ReserveState =

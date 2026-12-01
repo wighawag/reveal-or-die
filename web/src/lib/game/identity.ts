@@ -35,7 +35,7 @@
  * (D6, not built - but nothing here precludes it).
  */
 import {derived, get, writable, type Readable} from 'svelte/store';
-import type {Context} from '$lib/context/types';
+import type {Context} from '#lib/context/types.js';
 import type {PlayerIdentity} from './core/seams';
 
 /**

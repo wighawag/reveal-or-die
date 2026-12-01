@@ -1,8 +1,8 @@
 import {describe, expect, it} from 'vitest';
 import {get, writable, type Readable} from 'svelte/store';
-import {createReserve, type ReserveDeps} from '$lib/placement/reserve';
-import type {PlacementConfig} from '$lib/placement/config';
-import type {ActiveIdentityStore} from '$lib/game/identity';
+import {createReserve, type ReserveDeps} from '#lib/placement/reserve.js';
+import type {PlacementConfig} from '#lib/placement/config.js';
+import type {ActiveIdentityStore} from '#lib/game/identity.js';
 
 /**
  * WHAT IS AT STAKE, read correctly - which on this branch is custody.
