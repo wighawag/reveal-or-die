@@ -1,6 +1,6 @@
 import {describe, expect, it} from 'vitest';
-import {avatarChanged} from '$lib/world/render/avatar-renderer';
-import type {AvatarView} from '$lib/world/view';
+import {avatarChanged} from '#lib/world/render/avatar-renderer.js';
+import type {AvatarView} from '#lib/world/view.js';
 
 function view(over: Partial<AvatarView> = {}): AvatarView {
 	return {

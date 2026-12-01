@@ -42,8 +42,8 @@
  * turn LOOKS like on this board.
  */
 import {derived, type Readable} from 'svelte/store';
-import type {SubmissionState} from '$lib/game/core/submission';
-import {heldTurnUntilBoardReleases} from '$lib/game/core/handover';
+import type {SubmissionState} from '#lib/game/core/submission.js';
+import {heldTurnUntilBoardReleases} from '#lib/game/core/handover.js';
 import type {Action} from './commit-reveal';
 import {toPlannedActions, type LocalPlan} from './view';
 

@@ -8,7 +8,7 @@ import {
 	lootPanelOf,
 	shareOf,
 	type LootModel,
-} from '$lib/world/loot';
+} from '#lib/world/loot.js';
 
 /**
  * THE BODIES, the client half (step R1a): which bodies lie where the plan ends,

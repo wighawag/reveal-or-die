@@ -3,7 +3,7 @@
 
 	A THIRD INPUT DEVICE, not a special case: every button here emits the same
 	`ControlIntent` a key or a pad emits, into the same `game.controls`. That is
-	the whole reason `$lib/world/controls.ts` exists as its own module, and it is
+	the whole reason `#lib/world/controls.js` exists as its own module, and it is
 	what stops a phone and a keyboard disagreeing about what a step is.
 
 	Logic-less by construction (see AGENTS.md): what a direction means, whether a
@@ -16,8 +16,8 @@
 	(`work:docs/audits/03-renderer.md` 4.8). Nothing here is shared with the canvas.
 -->
 <script lang="ts">
-	import {getAppContext} from '$lib';
-	import Button from '$lib/shadcn/ui/button/button.svelte';
+	import {getAppContext} from '#lib';
+	import Button from '#lib/shadcn/ui/button/button.svelte';
 
 	const {game} = getAppContext();
 	const controls = game.controls;

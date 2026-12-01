@@ -53,7 +53,7 @@ import {
 	type Position,
 } from 'reveal-or-die-contracts';
 import {get, writable, type Readable} from 'svelte/store';
-import type {LiveCommitment, RecoveryStore} from '$lib/game/core/recovery';
+import type {LiveCommitment, RecoveryStore} from '#lib/game/core/recovery.js';
 import type {Action} from './commit-reveal';
 
 /** North, south, east, west. `y` grows DOWNWARDS, as it does on the board. */

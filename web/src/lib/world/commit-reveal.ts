@@ -7,13 +7,13 @@
  * a contract that names things differently, replaces this file and nothing
  * else.
  */
-import {onchainIdentity, type GameIdentity} from '$lib/game/identity';
+import {onchainIdentity, type GameIdentity} from '#lib/game/identity.js';
 import {get} from 'svelte/store';
 import {logs} from 'named-logs';
 import {zeroAddress} from 'viem';
-import type {Context} from '$lib/context/types';
-import type {CommitRevealAdapter} from '$lib/game/core/seams';
-import {isInsufficientFundsFailure} from '$lib/core/transaction';
+import type {Context} from '#lib/context/types.js';
+import type {CommitRevealAdapter} from '#lib/game/core/seams.js';
+import {isInsufficientFundsFailure} from '#lib/core/transaction/index.js';
 import {SignerOutOfFundsError} from './errors';
 import {
 	commitmentHash,
@@ -31,7 +31,7 @@ export type {Action};
  * hash comes back (which is what arms the unload guard and the sending
  * indicator) and the gap before the receipt does. Both are logged so a
  * recording can be lined up against them. Inert unless the namespace is enabled;
- * see the inline switch in `src/app.html` and $lib/world/diagnostics.ts.
+ * see the inline switch in `src/app.html` and #lib/world/diagnostics.js.
  */
 const logger = logs('world:send');
 

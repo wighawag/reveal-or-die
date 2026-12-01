@@ -26,8 +26,8 @@
  * accepted everything.
  */
 import {derived, type Readable} from 'svelte/store';
-import type {SubmissionState} from '$lib/game/core/submission';
-import {rememberTurn} from '$lib/game/core/handover';
+import type {SubmissionState} from '#lib/game/core/submission.js';
+import {rememberTurn} from '#lib/game/core/handover.js';
 import {ActionType} from 'reveal-or-die-contracts';
 import type {Action} from './commit-reveal';
 import type {PlannedAction, ResolvedTurnView} from './view';

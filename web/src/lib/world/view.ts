@@ -9,7 +9,7 @@
  * than written over `position`, so the player can always tell where their
  * avatar IS from where they have said it should go.
  */
-import type {ViewMerge} from '$lib/view';
+import type {ViewMerge} from '#lib/view/index.js';
 import {ActionType, bigIntIDToXY, type Position} from 'reveal-or-die-contracts';
 import type {Action} from './commit-reveal';
 import type {Avatar, ResolvedTurn, WorldState} from './state';

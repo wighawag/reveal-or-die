@@ -20,9 +20,9 @@ import {
 	type SeatOnChain,
 	type TableOnChain,
 	type WorldTableState,
-} from '$lib/world/table';
-import {encodeTableOptions} from '$lib/game/lobby/table';
-import type {TypedDeployments} from '$lib/deployments-store';
+} from '#lib/world/table.js';
+import {encodeTableOptions} from '#lib/game/lobby/table.js';
+import type {TypedDeployments} from '#lib/deployments-store.js';
 
 /**
  * Tables in reveal-or-die (stratagems' plan, step R1b, R1b-16): the mode the

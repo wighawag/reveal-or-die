@@ -9,14 +9,14 @@ import {
 	purchaseArgs,
 	purchaseValue,
 } from 'reveal-or-die-contracts';
-import type {EmbeddedWorld} from '$lib/embedded';
+import type {EmbeddedWorld} from '#lib/embedded/index.js';
 import {
 	createOfflineBoot,
 	openOfflineWorld,
 	type OfflineBootStatus,
-} from '$lib/offline-world';
-import {createContext, lobby as gameLobby} from '$lib/context/index';
-import type {Context} from '$lib/context/types';
+} from '#lib/offline-world.js';
+import {createContext, lobby as gameLobby} from '#lib/context/index.js';
+import type {Context} from '#lib/context/types.js';
 import {
 	createPublicClient,
 	createWalletClient,
@@ -24,30 +24,30 @@ import {
 	zeroAddress,
 } from 'viem';
 import {privateKeyToAccount} from 'viem/accounts';
-import type {TableChoice} from '$lib/game/lobby/lobby';
+import type {TableChoice} from '#lib/game/lobby/lobby.js';
 import {
 	offlineSeatLabels,
 	offlineTableCreator,
 	type OfflineTableChain,
 	type OfflineTableCreator,
-} from '$lib/game/lobby/offline-table';
-import {createOfflinePlayers, type OfflinePlayer} from '$lib/offline-players';
+} from '#lib/game/lobby/offline-table.js';
+import {createOfflinePlayers, type OfflinePlayer} from '#lib/offline-players.js';
 import {
 	createPlayedTurnStore,
 	RANDOM_LEVEL,
 	type AiLevel,
-} from '$lib/game/core/strategy';
+} from '#lib/game/core/strategy.js';
 import {
 	WORLD_SEAT_DEFAULT_LEVEL,
 	WORLD_SEAT_LEVELS,
 	createWorldSeatStrategy,
-} from '$lib/world/strategy';
-import {WORLD_STORAGE} from '$lib/world/storage';
+} from '#lib/world/strategy.js';
+import {WORLD_STORAGE} from '#lib/world/storage.js';
 import {
 	humansAtThisDevice,
 	seatsPlayedByTheWorld,
 	type Table,
-} from '$lib/game/lobby/seats';
+} from '#lib/game/lobby/seats.js';
 import {
 	createOfflineWallet,
 	giveGas,
@@ -61,19 +61,19 @@ import {
 	worldChain,
 	type TableAt,
 	type WorldNodeProvider,
-} from '$lib/game/offline';
-import {resolveWorldConfig} from '$lib/world/config';
+} from '#lib/game/offline/index.js';
+import {resolveWorldConfig} from '#lib/world/config.js';
 import {
 	closeAndReleaseOnceClosable,
 	encodeTableMode,
 	tableModeOf,
 	type TableMode,
-} from '$lib/world/table';
-import {expectedContractNames} from '$lib/embedded/deployments';
+} from '#lib/world/table.js';
+import {expectedContractNames} from '#lib/embedded/deployments.js';
 
 /**
  * THIS GAME'S OFFLINE WORLD: the composition, which is the half
- * `$lib/embedded` deliberately does not have.
+ * `#lib/embedded/index.js` deliberately does not have.
  *
  * `embedded-chain` is the MECHANISM's word and belongs to the framework;
  * `offline` is the EXPERIENCE a player chooses and belongs to the game,
@@ -90,9 +90,9 @@ import {expectedContractNames} from '$lib/embedded/deployments';
  * that exists on both sides is a diff a human can read.
  *
  * WHAT IS NOT THIS GAME'S IS NOT HERE: the world is opened and booted by
- * jolly-roger's `$lib/offline-world`, and its wallet, the walk of the table,
+ * jolly-roger's `#lib/offline-world.js`, and its wallet, the walk of the table,
  * the world's table, the person's sign-in and key, the played seats and what
- * starts with the board are the template's steps (`$lib/game/offline`), which
+ * starts with the board are the template's steps (`#lib/game/offline/index.js`), which
  * this file composes around what this game decides (jolly-roger's plan, K2c).
  *
  * THE FOUR THINGS IT DECIDES, and each of them is a game's answer rather than
@@ -135,10 +135,10 @@ import {expectedContractNames} from '$lib/embedded/deployments';
  *    game and a demonstration of one. A cycle with a single waited-for member
  *    hides nothing, so a world enrols at least THREE and plays all but one of
  *    them. HOW MANY is the player's, chosen at the lobby before the world boots
- *    (`$lib/game/lobby`, wired to this world by `$lib/offline-lobby`), and it
+ *    (`#lib/game/lobby`, wired to this world by `#lib/offline-lobby.js`), and it
  *    arrives here as a TABLE of seats; who is in each seat is
- *    `$lib/game/lobby/seats`, which is framework and shared, and what those
- *    seats DO is `$lib/offline-players`. What is decided here is what each of
+ *    `#lib/game/lobby/seats.js`, which is framework and shared, and what those
+ *    seats DO is `#lib/offline-players.js`. What is decided here is what each of
  *    them is GIVEN and how this game spells who they are.
  *
  *    WHO THE CYCLE WAITS FOR IS DECIDED BY PROVISIONING ITSELF: under the
@@ -200,7 +200,7 @@ export const CHAIN_ID_STORAGE_KEY = 'offline-world:chain-id';
 
 /**
  * Where the address of the world's TABLE is kept, when the world is a table
- * (`$lib/game/lobby/offline-table`): written as soon as it is created, checked
+ * (`#lib/game/lobby/offline-table.js`): written as soon as it is created, checked
  * against the chain on every boot after, and forgotten with the world by the
  * lobby, which reads this key off this module. The framework's key, a WIRE
  * from its first build.
@@ -210,8 +210,8 @@ const PLAY_MONEY = 10n ** 24n;
 
 /**
  * THE LEVELS THIS WORLD'S SEATS MAY PLAY AT, which the offline lobby offers
- * (it reads this export off the module; see `$lib/offline-lobby`). The game's
- * own (`$lib/world/strategy`): none in reveal-or-die.
+ * (it reads this export off the module; see `#lib/offline-lobby.js`). The game's
+ * own (`#lib/world/strategy.js`): none in reveal-or-die.
  */
 export const AI_LEVELS: readonly AiLevel[] | undefined =
 	// UNDEFINED, not empty, when the game offers none: a game that offers
@@ -220,7 +220,7 @@ export const AI_LEVELS: readonly AiLevel[] | undefined =
 	WORLD_SEAT_LEVELS.length > 0 ? WORLD_SEAT_LEVELS : undefined;
 
 /**
- * The level a world seat starts at in a fresh lobby choice (`$lib/offline-lobby`
+ * The level a world seat starts at in a fresh lobby choice (`#lib/offline-lobby.js`
  * reads it off the module): the game's own, `random` when it names none.
  */
 export const AI_DEFAULT_LEVEL: string | undefined = WORLD_SEAT_DEFAULT_LEVEL;
@@ -228,7 +228,7 @@ export const AI_DEFAULT_LEVEL: string | undefined = WORLD_SEAT_DEFAULT_LEVEL;
 /**
  * Where a played seat's decided turn is kept, beside this world's other keys:
  * a storage that lost it has lost the chain id too, and so the world. A WIRE
- * from its first build, like the record it holds (`$lib/game/core/strategy`):
+ * from its first build, like the record it holds (`#lib/game/core/strategy.js`):
  * the same key the template's reference game uses, because it is the same
  * framework record.
  */
@@ -327,14 +327,14 @@ export type OfflineWorldStatus = OfflineBootStatus<{
 
 /**
  * THE WORLD'S OWN WALLET, announced at provisioning
- * (`$lib/game/offline`'s `createOfflineWallet`): a table's creator sends
+ * (`#lib/game/offline/index.js`'s `createOfflineWallet`): a table's creator sends
  * through it.
  */
 const wallet = createOfflineWallet();
 
 /**
  * APP-SCOPED AND LAZY, and the lifetime is the decision rather than the
- * laziness (`$lib/offline-world`'s `createOfflineBoot`): nothing runs until a
+ * laziness (`#lib/offline-world.js`'s `createOfflineBoot`): nothing runs until a
  * page asks, a world is STATE rather than a view so a second start joins the
  * first, and a failed boot is dropped so a retry is possible.
  */
@@ -362,7 +362,7 @@ export function startOfflineWorld(params: {
  * A TABLE IN THIS WORLD (stratagems' plan, step OT3): a game for the seats
  * chosen, in the mode chosen, created by the person's account, every seat
  * taken at it, started by the tab, ended after `cycles`. Read by the
- * byte-identical lobby off this module (`$lib/offline-lobby`): exporting it is
+ * byte-identical lobby off this module (`#lib/offline-lobby.js`): exporting it is
  * what offers a table offline, and a game with online tables must
  * (`test/offline-tables-boundary.test.ts`). The world's own `Game` is deployed
  * beside it, and nobody is in it.
@@ -378,7 +378,7 @@ export function startOfflineTable(
 
 /**
  * THIS GAME'S WORLD, composed of the steps every commit-reveal game's world
- * takes (`$lib/game/offline`) around what is this game's: its deployment, its
+ * takes (`#lib/game/offline/index.js`) around what is this game's: its deployment, its
  * avatars, a table's mode, the key it funds and the table the tab closes.
  */
 async function buildOfflineWorld(
@@ -592,7 +592,7 @@ async function tableModeAt(
  *    pick one - and cannot pick one that has no account on this chain, which is
  *    every other wallet they own.
  * 2. **Gas**, by cheat call. The chain is in the tab; its ether is a number.
- *    Both are `$lib/game/offline`'s `createOfflineWallet`, which also says why
+ *    Both are `#lib/game/offline/index.js`'s `createOfflineWallet`, which also says why
  *    gas is refilled on every boot and an avatar never is.
  * 3. **AN AVATAR**, which is what this game puts at risk and therefore the only
  *    reason anybody here has to reveal. Bought through `AvatarsSale.purchase`,
@@ -651,7 +651,7 @@ async function provisionOfflinePlayer(params: {
 
 /**
  * GIVE EVERY SEAT AT THE TABLE SOMETHING TO LOSE: this game's avatar, at each
- * seat of `$lib/game/offline`'s walk (`stakeEverySeat`).
+ * seat of `#lib/game/offline/index.js`'s walk (`stakeEverySeat`).
  *
  * ONE FUNCTION RATHER THAN A CALL PER SEAT AT THE HOOK, because it is the half
  * of provisioning that can be asserted in node: the wallet and its gas need a
@@ -680,7 +680,7 @@ export async function stakeForEveryoneInTheWorld(params: {
 /**
  * TAKE EVERY SEAT AT THE TABLE (stratagems' plan, step OT3, OT3-3, OT3-4), by
  * the rail the online seat uses, in the table's mode (read off the chain), at
- * each seat of `$lib/game/offline`'s walk (`stakeEverySeat`):
+ * each seat of `#lib/game/offline/index.js`'s walk (`stakeEverySeat`):
  *
  * - AVATAR MODE: the seat's avatar, bought into the TABLE through the sale by
  *   the deployer (`AvatarsSale.purchase` with the table as the game), exactly
@@ -858,7 +858,7 @@ export async function stakeForOfflinePlayer(params: {
  * The seats the world plays, with the identity each of their keys plays as:
  * its avatar, or its account at an ETH-mode table (OT3-5). Synchronous, since
  * the identity needs no chain read here; the world's boot resolves its seats
- * through `$lib/game/offline`'s `resolvePlayedSeats` with the same identity,
+ * through `#lib/game/offline/index.js`'s `resolvePlayedSeats` with the same identity,
  * which also carries each seat's level.
  */
 export function playedByTheWorld(

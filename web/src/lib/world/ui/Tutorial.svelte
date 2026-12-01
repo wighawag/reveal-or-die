@@ -8,8 +8,8 @@
 	to sign in, and it would cover the instruction telling them to.
 -->
 <script lang="ts">
-	import Button from '$lib/shadcn/ui/button/button.svelte';
-	import {getAppContext} from '$lib';
+	import Button from '#lib/shadcn/ui/button/button.svelte';
+	import {getAppContext} from '#lib';
 	import {createTutorial, startTour} from './tutorial';
 
 	const {game} = getAppContext();

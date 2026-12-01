@@ -4,7 +4,7 @@
  * `createContext` used to build everything in one function. It is split so the
  * two halves can move independently: `core.ts` is jolly-roger's, merged down
  * from upstream and best left alone, while this file is the game composed on
- * the template's commit-reveal skeleton (`$lib/game/core/commit-reveal-game`).
+ * the template's commit-reveal skeleton (`#lib/game/core/commit-reveal-game.js`).
  * The skeleton owns the WIRING (which store re-checks what, and when); this file
  * hands it the game's parts: the avatar, its position, the walk, the
  * enumeration recovery, the controls and the reveal outcome.
@@ -14,55 +14,55 @@
  */
 import {derived, get, type Readable} from 'svelte/store';
 import type {Abi} from 'viem';
-import {bodiesAt, createLoot, type LootStore} from '$lib/world/loot';
+import {bodiesAt, createLoot, type LootStore} from '#lib/world/loot.js';
 import {
 	createWorldTable,
 	seatWanted,
 	tableStopsPlay,
 	type WorldTableStore,
-} from '$lib/world/table';
-import type {TableStore} from '$lib/game/lobby/table';
-import type {CoreServices} from '$lib/context/core';
-import type {SignerGrant} from '$lib/ui/delegation/grant';
-import type {ChainTimeStore} from '$lib/game/core/chain-time';
-import type {CycleInfoStore, ThreePhase, TwoPhase} from '$lib/game/core/cycle';
-import type {SubmissionStore} from '$lib/game/core/submission';
-import type {CycleAdvanceStore} from '$lib/game/core/advance';
+} from '#lib/world/table.js';
+import type {TableStore} from '#lib/game/lobby/table.js';
+import type {CoreServices} from '#lib/context/core.js';
+import type {SignerGrant} from '#lib/ui/delegation/grant.js';
+import type {ChainTimeStore} from '#lib/game/core/chain-time.js';
+import type {CycleInfoStore, ThreePhase, TwoPhase} from '#lib/game/core/cycle.js';
+import type {SubmissionStore} from '#lib/game/core/submission.js';
+import type {CycleAdvanceStore} from '#lib/game/core/advance.js';
 // The framework's, not this app's. Both used to be COPIED into this file - the
 // same logic in two places in one repo, only the local pair reachable, and
 // nothing anywhere able to notice. See the merge that removed them.
 import {
 	refreshDuringReveal,
 	settleBoardWhenCycleStarts,
-} from '$lib/game/core/refresh';
-import type {RecoveryStore} from '$lib/game/core/recovery';
-import type {CyclePhase} from '$lib/game/core/cycle-phase';
+} from '#lib/game/core/refresh.js';
+import type {RecoveryStore} from '#lib/game/core/recovery.js';
+import type {CyclePhase} from '#lib/game/core/cycle-phase.js';
 import {
 	createCommitRevealGame,
 	onEachNewCycle,
 	type SetupNeeded as FrameworkSetupNeeded,
-} from '$lib/game/core/commit-reveal-game';
-import type {AcquisitionStore} from '$lib/game/acquire';
-import type {CameraControl, CameraWatcher} from '$lib/game/render/camera';
-import type {CanvasEventEmitter} from '$lib/game/render/events';
-import type {GameRenderer} from '$lib/game/core/seams';
-import type {OnchainStateStore} from '$lib/onchain/state';
-import type {ViewStateStore} from '$lib/view';
+} from '#lib/game/core/commit-reveal-game.js';
+import type {AcquisitionStore} from '#lib/game/acquire/index.js';
+import type {CameraControl, CameraWatcher} from '#lib/game/render/camera.js';
+import type {CanvasEventEmitter} from '#lib/game/render/events.js';
+import type {GameRenderer} from '#lib/game/core/seams.js';
+import type {OnchainStateStore} from '#lib/onchain/state.js';
+import type {ViewStateStore} from '#lib/view/index.js';
 
 // ---------------------------------------------------------------------------
 // The game itself. Everything below is what a descendant replaces; everything
 // above is the framework it plugs into.
 // ---------------------------------------------------------------------------
-import {resolveWorldConfig, type WorldConfig} from '$lib/world/config';
+import {resolveWorldConfig, type WorldConfig} from '#lib/world/config.js';
 import {
 	buildWorldCommitment,
 	createWorldCommitReveal,
 	type Action,
-} from '$lib/world/commit-reveal';
-import {createSubmissionStorage} from '$lib/world/storage';
-import {createPlanning, type PlanningStore} from '$lib/world/planning';
-import {createControls, type Controls} from '$lib/world/controls';
-import {holdResolvingCycle} from '$lib/world/hold';
+} from '#lib/world/commit-reveal.js';
+import {createSubmissionStorage} from '#lib/world/storage.js';
+import {createPlanning, type PlanningStore} from '#lib/world/planning.js';
+import {createControls, type Controls} from '#lib/world/controls.js';
+import {holdResolvingCycle} from '#lib/world/hold.js';
 import {
 	createAttendanceReader,
 	createCycleAdvancer,
@@ -70,47 +70,47 @@ import {
 	createDeadReleaser,
 	deadOnBoard,
 	THIS_CONTRACT_JUDGES_AN_ADVANCE,
-} from '$lib/world/advance';
+} from '#lib/world/advance.js';
 import {
 	recoverByEnumeration,
 	type AutoRecoveryState,
-} from '$lib/world/recover-submission';
-import {holdPlanUntilBoardReleases} from '$lib/world/display-plan';
+} from '#lib/world/recover-submission.js';
+import {holdPlanUntilBoardReleases} from '#lib/world/display-plan.js';
 import {
 	createRevealOutcome,
 	type RevealOutcome,
-} from '$lib/world/reveal-outcome';
-import {SignerOutOfFundsError} from '$lib/world/errors';
+} from '#lib/world/reveal-outcome.js';
+import {SignerOutOfFundsError} from '#lib/world/errors.js';
 import {
 	createDeposited,
 	hasAvatarInGame,
 	isAtRisk,
 	type DepositedState,
 	type DepositedStore,
-} from '$lib/world/deposited';
+} from '#lib/world/deposited.js';
 import {
 	createActiveAvatar,
 	type ActiveAvatarStore,
-} from '$lib/world/active-avatar';
-import type {GameIdentity} from '$lib/game/identity';
+} from '#lib/world/active-avatar.js';
+import type {GameIdentity} from '#lib/game/identity.js';
 import {
 	blocksCommitting,
 	createMissedReveal,
 	type MissedRevealStore,
-} from '$lib/world/missed-reveal';
+} from '#lib/world/missed-reveal.js';
 import {
 	createAvatarAcquisition,
 	createSeatAcquisition,
 	createTableSeatAcquisition,
-} from '$lib/world/acquisition';
+} from '#lib/world/acquisition.js';
 import {
 	createWorldReader,
 	emptyWorld,
 	createZonesForCamera,
 	type WorldState,
-} from '$lib/world/state';
-import {mergeWorldView, type WorldView} from '$lib/world/view';
-import {createGameRenderer, type GameSurface} from '$lib/world/render';
+} from '#lib/world/state.js';
+import {mergeWorldView, type WorldView} from '#lib/world/view.js';
+import {createGameRenderer, type GameSurface} from '#lib/world/render/index.js';
 import {bigIntIDToXY, type Position} from 'reveal-or-die-contracts';
 
 export type Game = {
@@ -133,12 +133,12 @@ export type Game = {
 	identity: Readable<`0x${string}` | undefined>;
 	/**
 	 * WHO IS PLAYING: what the submission, the commitment, the secret's domain
-	 * separation and the storage key are all keyed by. See `$lib/game/identity`.
+	 * separation and the storage key are all keyed by. See `#lib/game/identity.js`.
 	 *
 	 * The framework's concept, and this game's answer to it is an avatar, plus
 	 * the `select` needed to switch - an account can own several. One active per
 	 * client is a client convention rather than something the chain enforces:
-	 * see `$lib/world/active-avatar`.
+	 * see `#lib/world/active-avatar.js`.
 	 */
 	activeIdentity: ActiveAvatarStore;
 	/** Chain-synced wall clock. NOT `clock`, which is only a UI ticker. */
@@ -201,7 +201,7 @@ export type Game = {
 	 *
 	 * The remedy for the `deposit` step of the setup gate, and the only thing here
 	 * that spends the player's own money rather than the signer's gas. The rail is
-	 * the framework's (`$lib/game/acquire`); what this game supplies is
+	 * the framework's (`#lib/game/acquire/index.js`); what this game supplies is
 	 * `world/acquisition.ts`, which is the arguments and nothing else.
 	 */
 	purchase: AcquisitionStore;
@@ -218,7 +218,7 @@ export type Game = {
 	recovery: RecoveryStore<Action>;
 	/**
 	 * Whether the app is currently working the lost turn out for itself, and
-	 * what is left if it cannot. See `$lib/world/recover-submission`.
+	 * what is left if it cannot. See `#lib/world/recover-submission.js`.
 	 */
 	autoRecovery: Readable<AutoRecoveryState>;
 	/**
@@ -237,12 +237,12 @@ export type Game = {
 	bodiesHere: Readable<bigint[]>;
 	/**
 	 * The table this game is at, if it is at one, as the framework reads its
-	 * roster (`$lib/game/lobby/table`): its lobby before the start, its seats
+	 * roster (`#lib/game/lobby/table.js`): its lobby before the start, its seats
 	 * after.
 	 */
 	table: TableStore | undefined;
 	/**
-	 * The same table as THIS GAME reads it (`$lib/world/table`): its mode and
+	 * The same table as THIS GAME reads it (`#lib/world/table.js`): its mode and
 	 * stake, who is alive, the close, the leftovers and a survivor's winnings.
 	 */
 	worldTable: WorldTableStore | undefined;
@@ -309,7 +309,7 @@ export type Render = {
 	cameraControl: CameraControl;
 	/**
 	 * `GameSurface` is the game's own choice of rendering library, named in one
-	 * place (`$lib/world/render`). Nothing in the framework mentions pixi, which
+	 * place (`#lib/world/render/index.js`). Nothing in the framework mentions pixi, which
 	 * is what lets a descendant swap the renderer without touching the context.
 	 */
 	gameRenderer: GameRenderer<GameSurface>;
@@ -451,7 +451,7 @@ export function createGameContext(core: CoreServices): GameContext {
 		cycle: {
 			// THE DISPATCHER, not the timed tracker: `getCycleNumber` answers under
 			// both policies, and the manual one has a commit phase since this game's
-			// contract stopped deriving it away. See `$lib/world/advance`.
+			// contract stopped deriving it away. See `#lib/world/advance.js`.
 			config: config.cycle,
 			readCycle: createCycleReader({
 				publicClient: core.publicClient,
@@ -680,7 +680,7 @@ export function createGameContext(core: CoreServices): GameContext {
 	/**
 	 * ...and this game can usually work out WHAT was committed, without asking:
 	 * a turn is a walk over walkable cells, small enough to search. See
-	 * `$lib/world/recover-submission`. Same secret and hashing as the submission.
+	 * `#lib/world/recover-submission.js`. Same secret and hashing as the submission.
 	 */
 	const autoRecovery = recoverByEnumeration({
 		recovery: world.game.recovery,

@@ -3,8 +3,8 @@
 	every word is `loot-panel.ts`'s, every button calls a store.
 -->
 <script lang="ts">
-	import {getAppContext} from '$lib';
-	import Button from '$lib/shadcn/ui/button/button.svelte';
+	import {getAppContext} from '#lib';
+	import Button from '#lib/shadcn/ui/button/button.svelte';
 	import {createLootPanel} from './loot-panel';
 
 	const context = getAppContext();

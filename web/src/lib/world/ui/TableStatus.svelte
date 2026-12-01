@@ -5,8 +5,8 @@
 	calls the table store.
 -->
 <script lang="ts">
-	import {getAppContext} from '$lib';
-	import Button from '$lib/shadcn/ui/button/button.svelte';
+	import {getAppContext} from '#lib';
+	import Button from '#lib/shadcn/ui/button/button.svelte';
 	import {createTableStatus} from './table-status';
 
 	const context = getAppContext();

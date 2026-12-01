@@ -3,7 +3,7 @@ import {Assets, Texture} from 'pixi.js';
 import {
 	LoadingSprite,
 	resetRegisteredAliases,
-} from '$lib/world/render/LoadingSprite';
+} from '#lib/world/render/LoadingSprite.js';
 
 /**
  * The two defects work:docs/audits/03-renderer.md 3.5 named, pinned.

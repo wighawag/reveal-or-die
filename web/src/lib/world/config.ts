@@ -6,7 +6,7 @@
  * the phase durations or the move allowance in `contracts/deploy` cannot leave
  * the UI describing a different game from the one on chain.
  */
-import type {TypedDeployments} from '$lib/core/connection/types';
+import type {TypedDeployments} from '#lib/core/connection/types.js';
 // Gas to allow for one turn: set once in the contracts package, which prices
 // the chain's credits from the same two figures. See the note there.
 import {
@@ -14,7 +14,7 @@ import {
 	COMMIT_GAS,
 	REVEAL_GAS,
 } from 'reveal-or-die-contracts';
-import {resolveCycleConfig, type CycleConfig} from '$lib/game/core/cycle';
+import {resolveCycleConfig, type CycleConfig} from '#lib/game/core/cycle.js';
 import {
 	optionalBigInt,
 	optionalNumber,
@@ -22,7 +22,7 @@ import {
 	readBigInt,
 	readNumber,
 	type DeclaredValues,
-} from '$lib/game/core/linked-data';
+} from '#lib/game/core/linked-data.js';
 
 export type WorldConfig = {
 	cycle: CycleConfig;

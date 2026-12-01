@@ -4,8 +4,8 @@
  * `TableStatus.svelte` and the seat a held avatar can take.
  */
 import {derived, readable, type Readable} from 'svelte/store';
-import type {Context} from '$lib/context/types';
-import {formatBalance} from '$lib/core/utils/format/balance';
+import type {Context} from '#lib/context/types.js';
+import {formatBalance} from '#lib/core/utils/format/balance.js';
 import {
 	MODE_LABELS,
 	seatableHeld,

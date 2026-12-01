@@ -8,7 +8,7 @@
  * acknowledge it. So this is load-bearing rather than a convenience.
  *
  * IN THE ACCOUNT DATA since step 8 of stratagems' plan (P8): the base's
- * storage (`$lib/game/core/commit-reveal/storage`) keeps the plan and every
+ * storage (`#lib/game/core/commit-reveal/storage.js`) keeps the plan and every
  * committed turn there, synced and encrypted wherever the account data is,
  * keyed by chain, game and AVATAR. What is this game's is the FORMAT below:
  * how one action is written.
@@ -19,8 +19,8 @@ import {
 	type AccountDataSubmissionStorage,
 	type SubmissionAccountData,
 	type SubmissionStorageFormat,
-} from '$lib/game/core/commit-reveal/storage';
-import type {SubmissionStorage} from '$lib/game/core/submission';
+} from '#lib/game/core/commit-reveal/storage.js';
+import type {SubmissionStorage} from '#lib/game/core/submission.js';
 import type {Action} from './commit-reveal';
 
 type StoredAction = {actionType: number; data: string};

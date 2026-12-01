@@ -3,7 +3,7 @@
  * pushing it on.
  *
  * The framework owns WHEN an advance is worth sending and what the conditions
- * are (`$lib/game/core/advance`, `$lib/game/core/cycle`); what it cannot own is
+ * are (`#lib/game/core/advance.js`, `#lib/game/core/cycle.js`); what it cannot own is
  * which contract to ask and which contract to call. So this is the game's half,
  * and it is one file rather than the template's two (`placement/cycle.ts` plus
  * `placement/advance.ts`) because under the only policy that needs either, they
@@ -61,9 +61,9 @@
  */
 
 import {get} from 'svelte/store';
-import type {Context} from '$lib/context/types';
-import type {Attendance} from '$lib/game/core/advance';
-import type {CycleReading} from '$lib/game/core/cycle';
+import type {Context} from '#lib/context/types.js';
+import type {Attendance} from '#lib/game/core/advance.js';
+import type {CycleReading} from '#lib/game/core/cycle.js';
 import {sendWorldTransaction} from './commit-reveal';
 
 /**

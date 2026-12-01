@@ -1,5 +1,5 @@
 import {describe, expect, it} from 'vitest';
-import {causeOfDeath, explainDeath} from '$lib/world/death';
+import {causeOfDeath, explainDeath} from '#lib/world/death.js';
 
 /**
  * The only account of a death the player will ever get.

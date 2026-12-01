@@ -1,8 +1,8 @@
 import {describe, expect, it} from 'vitest';
 import {get, writable} from 'svelte/store';
-import {holdBoardUntilCycleEnds} from '$lib/game/core/handover';
-import {holdResolvingCycle} from '$lib/world/hold';
-import {emptyWorld, type Avatar, type WorldState} from '$lib/world/state';
+import {holdBoardUntilCycleEnds} from '#lib/game/core/handover.js';
+import {holdResolvingCycle} from '#lib/world/hold.js';
+import {emptyWorld, type Avatar, type WorldState} from '#lib/world/state.js';
 import {ActionType, xyToBigIntID} from 'reveal-or-die-contracts';
 
 /**

@@ -5,9 +5,9 @@ import {
 	createSeatAcquisition,
 	createTableSeatAcquisition,
 	purchaseArgs,
-} from '$lib/world/acquisition';
-import type {WorldConfig} from '$lib/world/config';
-import type {TypedDeployments} from '$lib/core/connection/types';
+} from '#lib/world/acquisition.js';
+import type {WorldConfig} from '#lib/world/config.js';
+import type {TypedDeployments} from '#lib/core/connection/types.js';
 import {
 	avatarIDFor,
 	ownerOfAvatarID,

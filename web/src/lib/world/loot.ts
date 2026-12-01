@@ -17,8 +17,8 @@
  */
 import {derived, get, writable, type Readable} from 'svelte/store';
 import {MAX_COLLECTS, type Position} from 'reveal-or-die-contracts';
-import type {CoreServices} from '$lib/context/core';
-import {sendMove} from '$lib/game/core/commit-reveal/send';
+import type {CoreServices} from '#lib/context/core.js';
+import {sendMove} from '#lib/game/core/commit-reveal/send.js';
 import type {Abi} from 'viem';
 
 // ---------------------------------------------------------------------------

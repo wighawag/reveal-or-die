@@ -3,20 +3,20 @@
 
 	A shared world of avatars: click to plan where yours appears or which way it
 	steps, the submission commits as the phase closes, and reveals in the reveal
-	phase. The seams in `$lib/game/core/seams.ts` are what it plugs into - the
+	phase. The seams in `#lib/game/core/seams.js` are what it plugs into - the
 	state store, the commit-reveal adapter, the view merge and the renderer are
-	all filled by `$lib/world`, against a real chain.
+	all filled by `#lib/world`, against a real chain.
 -->
 <script lang="ts">
 	import {browser} from '$app/environment';
-	import {getAppContext} from '$lib';
-	import DefaultHead from '$lib/metadata/DefaultHead.svelte';
-	import GameHud from '$lib/world/ui/GameHud.svelte';
-	import DeathNotice from '$lib/world/ui/DeathNotice.svelte';
-	import AcquireModal from '$lib/game/acquire/AcquireModal.svelte';
-	import Tutorial from '$lib/world/ui/Tutorial.svelte';
-	import {loadCanvasComponent} from '$lib/world/render';
-	import {gridTileCells} from '$lib/game/render/grid';
+	import {getAppContext} from '#lib';
+	import DefaultHead from '#lib/metadata/DefaultHead.svelte';
+	import GameHud from '#lib/world/ui/GameHud.svelte';
+	import DeathNotice from '#lib/world/ui/DeathNotice.svelte';
+	import AcquireModal from '#lib/game/acquire/AcquireModal.svelte';
+	import Tutorial from '#lib/world/ui/Tutorial.svelte';
+	import {loadCanvasComponent} from '#lib/world/render/index.js';
+	import {gridTileCells} from '#lib/game/render/grid.js';
 
 	const context = getAppContext();
 	const {render, game} = context;
@@ -42,7 +42,7 @@
 	 * prerendering resolves dependencies differently and succeeds. It shows up
 	 * only in `pnpm web:dev`.
 	 *
-	 * WHICH canvas is not decided here: `$lib/world/render` names it, next to
+	 * WHICH canvas is not decided here: `#lib/world/render/index.js` names it, next to
 	 * the renderer that has to match it. Both hosts take the same props, so this
 	 * page is identical whichever is chosen.
 	 */

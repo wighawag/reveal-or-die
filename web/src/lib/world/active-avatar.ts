@@ -19,7 +19,7 @@
  * load the previous avatar's planned actions and commit them for the new one.
  */
 import {derived, get, writable, type Readable} from 'svelte/store';
-import type {ActiveIdentityStore, GameIdentity} from '$lib/game/identity';
+import type {ActiveIdentityStore, GameIdentity} from '#lib/game/identity.js';
 import type {DepositedAvatar, DepositedState} from './deposited';
 
 const PREFIX = '__world_avatar_';
@@ -77,7 +77,7 @@ export function chooseActiveAvatar(params: {
  *
  * Declared in terms of the inherited type rather than beside it, so the
  * relationship is checked instead of merely intended: if the alias in
- * `$lib/game/identity` ever stops agreeing with what this store yields, the
+ * `#lib/game/identity.js` ever stops agreeing with what this store yields, the
  * error lands here, at the store, rather than at every seam that takes it.
  *
  * It ADDS `select`, which the framework does not ask for and could not use:

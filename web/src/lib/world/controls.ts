@@ -1,14 +1,14 @@
 /**
  * What a control MEANS in this game.
  *
- * The other half of `$lib/game/render/{keys,gamepad,intents}`, and the half
+ * The other half of `#lib/game/render/{keys,gamepad,intents}`, and the half
  * that stays here. The recognisers there say "a direction was pressed"; this
  * says that a direction is a step from the end of the plan, that the secondary
  * action is leaving the world, and that cancel takes back the last thing
  * planned. Same split as the pointer's: `game/render/gestures.ts` emits a click
  * and `world/context.ts` decides which cell it is.
  *
- * The recognisers used to be a copy of the template's, in `$lib/input/`,
+ * The recognisers used to be a copy of the template's, in `#lib/input/`,
  * written here first and re-written upstream instead of moved. They were
  * identical bar their comments; this file now imports the INHERITED ones and
  * the copy is gone. See decision 2 of `games-on-this-foundation.md` on template-commit-reveal's `work` branch.
@@ -26,12 +26,12 @@
  * again would be a second copy of an answer that exists, and the two copies
  * would eventually differ.
  */
-import type {GameIdentity} from '$lib/game/identity';
+import type {GameIdentity} from '#lib/game/identity.js';
 import {get, type Readable} from 'svelte/store';
-import type {ControlIntent, Direction} from '$lib/game/render/intents';
-import {attachKeys, type KeyOptions} from '$lib/game/render/keys';
-import {attachGamepad, type GamepadOptions} from '$lib/game/render/gamepad';
-import type {SubmissionStore} from '$lib/game/core/submission';
+import type {ControlIntent, Direction} from '#lib/game/render/intents.js';
+import {attachKeys, type KeyOptions} from '#lib/game/render/keys.js';
+import {attachGamepad, type GamepadOptions} from '#lib/game/render/gamepad.js';
+import type {SubmissionStore} from '#lib/game/core/submission.js';
 import type {Position} from 'reveal-or-die-contracts';
 import type {Action} from './commit-reveal';
 import type {PlanningStore} from './planning';
