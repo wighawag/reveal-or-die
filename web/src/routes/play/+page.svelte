@@ -8,7 +8,7 @@
 	all filled by `#lib/world`, against a real chain.
 -->
 <script lang="ts">
-	import {browser} from '$app/environment';
+	import {browser} from '$app/env';
 	import {getAppContext} from '#lib';
 	import DefaultHead from '#lib/metadata/DefaultHead.svelte';
 	import GameHud from '#lib/world/ui/GameHud.svelte';

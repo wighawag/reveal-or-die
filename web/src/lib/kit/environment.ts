@@ -1,4 +1,4 @@
-export {version, browser} from '$app/environment';
+export {version, browser} from '$app/env';
 
 /**
  * SvelteKit's build version, re-exported so the rest of the app can report it

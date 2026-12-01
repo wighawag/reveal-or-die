@@ -5,7 +5,7 @@ import {existsSync, readFileSync} from 'node:fs';
  * SWAPPING THE RENDERER MUST COST ONE FILE.
  *
  * The module the play page loads its canvas from (`loadCanvasComponent`,
- * `#lib/placement/render/index.ts` in this template) names which canvas host
+ * `#lib/placement/render/index.js` in this template) names which canvas host
  * this game mounts,
  * and D11 makes that choice a BRANCH axis: `main` carries the immediate
  * canvas-2d host and no rendering library, and `with/pixi-js` carries pixi. The
@@ -31,7 +31,7 @@ import {existsSync, readFileSync} from 'node:fs';
  *
  * THE SELECTOR IS FOUND THROUGH THE PAGE, not named here. Every game replaces
  * `#lib/placement` with its own game and keeps its selector wherever its game
- * lives (`#lib/world/render/index.js` in reveal-or-die, a file of stratagems' own), so a
+ * lives (`#lib/world/render` in reveal-or-die, a file of stratagems' own), so a
  * hard-coded path made every game either edit this file or omit it. Following
  * the page's `import {loadCanvasComponent} from '#lib/...'` keeps the file
  * byte-identical in all of them, and it is the page's import that decides
@@ -43,15 +43,15 @@ const PAGE = 'src/routes/play/+page.svelte';
 
 /**
  * The module the page imports `loadCanvasComponent` from, as a path under the
- * web root: `#lib/a/b` resolves to `src/lib/a/b.ts` or `src/lib/a/b/index.ts`,
- * the two shapes SvelteKit's `#lib` alias takes.
+ * web root: `#lib/a/b.js` (or `#lib/a/b`) resolves to `src/lib/a/b.ts` or
+ * `src/lib/a/b/index.ts`, the two shapes the `#lib/*` subpath import takes.
  */
 function selectorPath(
 	pageSource: string,
 	exists: (path: string) => boolean,
 ): string {
 	const found = pageSource.match(
-		/import\s*\{[^}]*\bloadCanvasComponent\b[^}]*\}\s*from\s*'\$lib\/([^']+)'/,
+		/import\s*\{[^}]*\bloadCanvasComponent\b[^}]*\}\s*from\s*'#lib\/([^']+)'/,
 	);
 	expect(
 		found,
@@ -90,7 +90,7 @@ function propsPassedByThePage(): string[] {
 function hostPath(): string {
 	const at = selector();
 	const source = readFileSync(`${root}${at}`, 'utf8');
-	const found = source.match(/import\('\$lib\/(.*?\.svelte)'\)/);
+	const found = source.match(/import\('#lib\/(.*?\.svelte)'\)/);
 	expect(
 		found,
 		`${at} no longer names a canvas component to load`,
@@ -154,7 +154,7 @@ describe('finding the selector through the page', () => {
 
 	it('resolves a directory module to its index', () => {
 		const exists = (path: string) => path === 'src/lib/world/render/index.ts';
-		expect(selectorPath(page('#lib/world/render/index.js'), exists)).toBe(
+		expect(selectorPath(page('#lib/world/render'), exists)).toBe(
 			'src/lib/world/render/index.ts',
 		);
 	});

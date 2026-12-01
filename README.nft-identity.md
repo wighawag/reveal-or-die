@@ -141,7 +141,7 @@ even here.
 thing in the app that has to HAND a player their stake before they start:
 upstream it buys a bonded ERC20 through `StakeSale`, and here it mints an
 avatar into the game through `GameAvatarSale`. The mechanism it sits on
-(`$lib/embedded`) is byte-identical on all four branches and stays that way,
+(`#lib/embedded`) is byte-identical on all four branches and stays that way,
 which is what the provisioning HOOK was for - the cost of the difference is
 two of this game's own files rather than an edit to the framework.
 

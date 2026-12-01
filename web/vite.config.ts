@@ -6,6 +6,9 @@ import {sveltekit} from '@sveltejs/kit/vite';
 import basicSsl from '@vitejs/plugin-basic-ssl';
 import {hookup} from 'named-logs-console';
 import {extraPlugins} from './vite.plugins.js';
+import {kitConfig} from './kit.config.js';
+import {relativeImportedAssets} from './vite.relative-imported-assets.js';
+import {publicEnvForBrowserTests} from './test/lib/kit/env-public.js';
 
 hookup();
 
@@ -31,7 +34,12 @@ export default defineConfig(({mode}) => {
 		// there for why a descendant editing this one buys a merge conflict
 		// forever.
 		...extraPlugins(),
-		sveltekit(),
+		// SvelteKit's own options are in `kit.config.ts`, for the same reason.
+		sveltekit(kitConfig),
+		// After `sveltekit()`, so it runs after SvelteKit's adapter has written
+		// the site: see the file for why (an imported asset's URL in a
+		// prerendered page is absolute, sveltejs/kit#9569).
+		relativeImportedAssets(),
 	];
 
 	// The sprite pipeline used to be wired here, in four lines that decided when
@@ -55,7 +63,6 @@ export default defineConfig(({mode}) => {
 	return {
 		plugins,
 		build: {
-			emptyOutDir: true,
 			minify: true, // shrink chunks so large files don't stall on slow /
 			// throttled connections (an unminified single bundle hung under
 			// Chrome's request-level throttling)
@@ -117,6 +124,14 @@ export default defineConfig(({mode}) => {
 			projects: [
 				{
 					extends: './vite.config.ts',
+					// `$app/env/public` from the `.env` files, for a page SvelteKit
+					// did not render: see the plugin's file for why
+					plugins: [
+						publicEnvForBrowserTests(
+							mode,
+							new URL('.', import.meta.url).pathname,
+						),
+					],
 					test: {
 						name: 'client',
 						browser: {
