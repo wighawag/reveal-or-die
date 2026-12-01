@@ -4,7 +4,10 @@ import {get, writable, type Readable} from 'svelte/store';
 import {createPlanning} from '#lib/world/planning.js';
 import type {WorldConfig} from '#lib/world/config.js';
 import type {Action} from '#lib/world/commit-reveal.js';
-import type {SubmissionState, SubmissionStore} from '#lib/game/core/submission.js';
+import type {
+	SubmissionState,
+	SubmissionStore,
+} from '#lib/game/core/submission.js';
 import {
 	ActionType,
 	bigIntIDToXY,

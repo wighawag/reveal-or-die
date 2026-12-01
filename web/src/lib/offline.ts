@@ -31,7 +31,10 @@ import {
 	type OfflineTableChain,
 	type OfflineTableCreator,
 } from '#lib/game/lobby/offline-table.js';
-import {createOfflinePlayers, type OfflinePlayer} from '#lib/offline-players.js';
+import {
+	createOfflinePlayers,
+	type OfflinePlayer,
+} from '#lib/offline-players.js';
 import {
 	createPlayedTurnStore,
 	RANDOM_LEVEL,
