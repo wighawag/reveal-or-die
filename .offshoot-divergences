@@ -60,8 +60,7 @@ contracts/test/js/utils/index.ts                       the game's test harness o
 web/.env                                               the hosted wallet's host (accounts.etherplay.io)
 web/.gitignore                                         the sprites and the game's generated files, build output untracked
 web/.prettierignore                                    the generated deployments module, the asset pipeline's output
-web/package.json                                       the game's own web dependencies (the splash, ssl in dev)
-web/svelte.config.js                                   `$app-specific` points at this game (src/lib/world/game.ts)
+web/package.json                                       the game's own web dependencies (the splash, ssl in dev), and `#app-specific` pointing at this game (src/lib/world/game.ts)
 web/vite.config.ts                                     the game's vite config: ssl in dev, named-logs, the sprites built into the served folder
 web/src/web-config.json                                the brand: reveal-or-die's name, mark and description
 web/static/icon.svg                                    the game's mark
