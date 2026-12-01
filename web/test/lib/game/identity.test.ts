@@ -1,6 +1,6 @@
 import {describe, expect, it, vi} from 'vitest';
 import {get, writable} from 'svelte/store';
-import {createActiveIdentity} from '$lib/game/identity';
+import {createActiveIdentity} from '#lib/game/identity.js';
 
 /**
  * WHO IS PLAYING, on a game where that has to be looked up.

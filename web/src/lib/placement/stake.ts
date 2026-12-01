@@ -85,7 +85,7 @@ export const STAKE = {
 	/**
 	 * What the acquisition dialog says is being bought.
 	 *
-	 * The rail (`$lib/game/acquire`) is shared and has no opinion about what
+	 * The rail (`#lib/game/acquire/index.js`) is shared and has no opinion about what
 	 * arrives; this sentence is this game's.
 	 */
 	acquireExplanation:
