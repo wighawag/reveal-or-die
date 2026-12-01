@@ -66,7 +66,7 @@
 #
 # Files here come from `template-commit-reveal`, and what this repo omits is
 # THE TEMPLATE'S GAME: its e2e suites, its fixture, and every unit test it writes
-# for `$lib/placement`. Each is listed below with what replaced it.
+# for `#lib/placement`. Each is listed below with what replaced it.
 #
 # UPSTREAM'S OWN TWO ENTRIES ARE DELIBERATELY NOT TAKEN. It lists
 # `web/src/routes/demo` and `web/src/routes/offline-demo`, which are jolly-roger's
@@ -135,7 +135,7 @@ web/e2e/fixtures/game.ts
 web/test/lib/placement
 # THE TEMPLATE'S GAME AGAIN, this time as a unit test, and it arrived on
 # 2026-09-24 as a CLEAN ADD into a directory this repo does not otherwise have.
-# It tests `$lib/placement/advance.ts` - `getAttendance` read and `advanceCycle`
+# It tests `#lib/placement/advance.ts` - `getAttendance` read and `advanceCycle`
 # sent against the template's contracts. This game's half of the same job is
 # `web/src/lib/world/advance.ts`, against `getCycleNumber` and `moveToNextPhase`, and
 # it has tests of its own beside it.
@@ -174,7 +174,7 @@ web/test/lib/placement
 # without a single conflict here, and so the next file it adds under it is covered
 # in advance rather than arriving as a clean ADD nobody notices. That is not
 # hypothetical: five such files arrived here in one 2026-09-23 cascade carrying
-# nine imports of `$lib/placement`, all clean, and `check-dangling-imports.mjs`
+# nine imports of `#lib/placement`, all clean, and `check-dangling-imports.mjs`
 # was written because of it.
 web/src/lib/placement
 
@@ -233,7 +233,7 @@ contracts/test/js/StakeSale.test.ts
 # THE CANVAS-2D HOST'S TEST AND ITS HARNESS. The subject is shared - this repo
 # has `web/src/lib/game/render/canvas2d/` and tests it in `renderers.test.ts` -
 # but the stem's suite draws THE TEMPLATE'S BOARD: it imports
-# `$lib/placement/render/board-immediate` and `$lib/placement/view`, both deleted
+# `#lib/placement/render/board-immediate` and `#lib/placement/view`, both deleted
 # above. Only the thing being drawn had to change, and it did, on its own path.
 web/test/lib/game/render/Canvas2DHarness.svelte
 web/test/lib/game/render/canvas2d.svelte.test.ts
@@ -263,8 +263,8 @@ web/test/lib/game/identity.test.ts
 # is reveal-or-die `work`'s `tables-for-reveal-or-die`, not written yet. The
 # framework's half (the
 # base's roster, `CommitRevealGameFactory`, the base's `CommitRevealLobby`
-# route, `$lib/game/lobby/table`, the lobby route) arrives and stays unused:
-# this game exports no `lobby` from its `$app-specific` module, so its menu
+# route, `#lib/game/lobby/table`, the lobby route) arrives and stays unused:
+# this game exports no `lobby` from its `#app-specific` module, so its menu
 # offers no tables. When it wants them, it writes its own three of these.
 # `table-link.e2e.ts` (stratagems' step T2, 2026-11-12) checks the table gate,
 # which a game with no `lobby` never opens: it goes with them, and comes back
