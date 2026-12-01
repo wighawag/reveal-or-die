@@ -9,7 +9,7 @@ import "./GameAvatars.sol";
 ///      game's custody, rather than an ERC20 bond credited to their reserve)
 ///      and changes nothing about the rail above it: `purchase(owner,
 ///      stipendTo, stipend)` is the same call with the same arguments and the
-///      same value split, so `$lib/game/acquire` and this game's
+///      same value split, so `#lib/game/acquire` and this game's
 ///      `placement/acquisition.ts` see a sale rather than a mint.
 ///
 ///      `main`'s own words about `StakeSale` predicted this file: "a real game
