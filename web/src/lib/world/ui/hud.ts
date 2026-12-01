@@ -15,22 +15,22 @@
  * `UsingGameInternal`).
  */
 import {derived, readable, type Readable} from 'svelte/store';
-import type {Context} from '$lib/context/types';
-import type {SubmissionState} from '$lib/game/core/submission';
+import type {Context} from '#lib/context/types.js';
+import type {SubmissionState} from '#lib/game/core/submission.js';
 
 import type {Action} from '../commit-reveal';
 import {isAtRisk, type DepositedState} from '../deposited';
 import {blocksCommitting, type MissedRevealState} from '../missed-reveal';
-import type {RecoveryState} from '$lib/game/core/recovery';
-import type {CycleAdvanceState} from '$lib/game/core/advance';
+import type {RecoveryState} from '#lib/game/core/recovery.js';
+import type {CycleAdvanceState} from '#lib/game/core/advance.js';
 import type {AutoRecoveryState} from '../recover-submission';
 import {SignerOutOfFundsError} from '../errors';
-import type {CyclePhase, SetupAction, SetupNeeded} from '$lib/world/context';
+import type {CyclePhase, SetupAction, SetupNeeded} from '#lib/world/context.js';
 import type {RevealOutcome} from '../reveal-outcome';
 import {causeOfDeath, explainDeath, type DeathCause} from '../death';
-import {opensAWallet, type AcquisitionState} from '$lib/game/acquire';
+import {opensAWallet, type AcquisitionState} from '#lib/game/acquire/index.js';
 import {purchaseValue} from 'reveal-or-die-contracts';
-import {formatBalance} from '$lib/core/utils/format/balance';
+import {formatBalance} from '#lib/core/utils/format/balance.js';
 import {tableStopsPlay, type WorldTableState} from '../table';
 
 /** One avatar the player could switch to. */
@@ -51,7 +51,7 @@ export type HudModel = {
 	 * The old model folded the commit lock and the reveal into one "wait",
 	 * which was fine to play on and useless to debug against, and had no word
 	 * at all for the catch-up at the boundary. See `CyclePhase` in
-	 * `$lib/world/context` for the reasoning.
+	 * `#lib/world/context.js` for the reasoning.
 	 */
 	phase: CyclePhase;
 	/**

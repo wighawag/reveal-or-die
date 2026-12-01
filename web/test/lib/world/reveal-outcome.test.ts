@@ -1,8 +1,8 @@
 import {describe, expect, it} from 'vitest';
 import {get, writable} from 'svelte/store';
-import {createRevealOutcome, outcomeOf} from '$lib/world/reveal-outcome';
-import type {Action} from '$lib/world/commit-reveal';
-import type {SubmissionState} from '$lib/game/core/submission';
+import {createRevealOutcome, outcomeOf} from '#lib/world/reveal-outcome.js';
+import type {Action} from '#lib/world/commit-reveal.js';
+import type {SubmissionState} from '#lib/game/core/submission.js';
 import {ActionType, xyToBigIntID} from 'reveal-or-die-contracts';
 
 const enter: Action = {actionType: ActionType.Enter, data: xyToBigIntID(0, 1)};

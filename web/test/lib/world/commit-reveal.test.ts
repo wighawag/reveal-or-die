@@ -4,8 +4,8 @@ import {keccak256} from 'viem';
 import {
 	buildWorldCommitment,
 	createWorldCommitReveal,
-} from '$lib/world/commit-reveal';
-import {SignerOutOfFundsError} from '$lib/world/errors';
+} from '#lib/world/commit-reveal.js';
+import {SignerOutOfFundsError} from '#lib/world/errors.js';
 import {ActionType, type Action} from 'reveal-or-die-contracts';
 
 const SECRET =

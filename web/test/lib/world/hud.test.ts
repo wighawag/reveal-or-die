@@ -7,16 +7,16 @@ import {
 	describeSubmission,
 	describeSetup,
 	purchaseBusyLabel,
-} from '$lib/world/ui/hud';
-import type {Context} from '$lib/context/types';
-import {SignerOutOfFundsError} from '$lib/world/errors';
-import type {SubmissionState} from '$lib/game/core/submission';
-import type {Action} from '$lib/world/commit-reveal';
-import type {DepositedAvatar} from '$lib/world/deposited';
-import type {RecoveryState} from '$lib/game/core/recovery';
-import type {AutoRecoveryState} from '$lib/world/recover-submission';
-import type {RevealOutcome} from '$lib/world/reveal-outcome';
-import type {CyclePhase} from '$lib/world/context';
+} from '#lib/world/ui/hud.js';
+import type {Context} from '#lib/context/types.js';
+import {SignerOutOfFundsError} from '#lib/world/errors.js';
+import type {SubmissionState} from '#lib/game/core/submission.js';
+import type {Action} from '#lib/world/commit-reveal.js';
+import type {DepositedAvatar} from '#lib/world/deposited.js';
+import type {RecoveryState} from '#lib/game/core/recovery.js';
+import type {AutoRecoveryState} from '#lib/world/recover-submission.js';
+import type {RevealOutcome} from '#lib/world/reveal-outcome.js';
+import type {CyclePhase} from '#lib/world/context.js';
 import {ActionType} from 'reveal-or-die-contracts';
 
 /**

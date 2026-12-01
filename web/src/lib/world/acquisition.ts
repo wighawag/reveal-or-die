@@ -17,11 +17,11 @@
  *
  * Everything else - who pays, the consent, the stipend, the signer registering
  * itself afterwards, and finding a purchase that outlived its tab - is
- * `$lib/game/acquire` and is not this game's to write.
+ * `#lib/game/acquire/index.js` and is not this game's to write.
  */
 import type {Abi} from 'viem';
-import type {TypedDeployments} from '$lib/core/connection/types';
-import type {Acquisition} from '$lib/game/acquire';
+import type {TypedDeployments} from '#lib/core/connection/types.js';
+import type {Acquisition} from '#lib/game/acquire/index.js';
 import {
 	purchaseArgs,
 	purchaseValue,

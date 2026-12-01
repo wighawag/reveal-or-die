@@ -18,8 +18,8 @@
  * never the problem, only the drawing.
  */
 import {Container, Sprite, Texture, Assets} from 'pixi.js';
-import {visibleCells} from '$lib/game/render/view-transform';
-import type {Frame} from '$lib/game/core/seams';
+import {visibleCells} from '#lib/game/render/view-transform.js';
+import type {Frame} from '#lib/game/core/seams.js';
 import {CellType, cellTypeAt} from 'reveal-or-die-contracts';
 
 /**

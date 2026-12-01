@@ -5,9 +5,9 @@ import {
 	SOLID_FRAMES,
 	createTerrainLayer,
 	frameAt,
-} from '$lib/world/render/terrain';
+} from '#lib/world/render/terrain.js';
 import {CellType, ZONE_SIZE, isObstacle} from 'reveal-or-die-contracts';
-import type {Frame} from '$lib/game/core/seams';
+import type {Frame} from '#lib/game/core/seams.js';
 
 /**
  * The map the player SEES against the map the contract ENFORCES.

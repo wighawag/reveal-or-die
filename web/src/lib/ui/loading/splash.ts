@@ -1,5 +1,5 @@
-import {params} from '$lib';
-import {assetProgress} from '$lib/game/render/pixi/assets';
+import {params} from '#lib';
+import {assetProgress} from '#lib/game/render/pixi/assets.js';
 import {writable, type Readable} from 'svelte/store';
 
 const MAX_STAGE = 2;
@@ -127,7 +127,7 @@ export function createSplashStore(loadingStore?: Readable<number> | undefined) {
  *
  * The bundle is not loaded here. It belongs to the renderer that needs it, and
  * as of the `with/all` re-point that loader is INHERITED
- * (`$lib/game/render/pixi/assets.ts`, formerly this repo's own
+ * (`#lib/game/render/pixi/assets.js`, formerly this repo's own
  * `lib/world/render/assets.ts`): it starts at module scope and publishes
  * progress, and this file only decides what the player looks at meanwhile.
  * Keeping it that way means the splash has no opinion about what is being

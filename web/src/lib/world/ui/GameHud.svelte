@@ -6,7 +6,7 @@
 	a decision has to be made about what to show, it belongs in `hud.ts`.
 
 	This is where the pre-port UI ended up. `GameClock` is the framework's now
-	(`$lib/game/ui`), since every game on this template has the same four-part
+	(`#lib/game/ui`), since every game on this template has the same four-part
 	submission to draw; the phase banners `EnterFlow.svelte` used to paint across the
 	bottom of the screen are the `instruction` line, the "Moves: n" box from
 	`TopBar` is the moves counter, and the avatar list `EnterFlow` opened in a
@@ -14,16 +14,16 @@
 	context directly and deciding for themselves; none of them do now.
 -->
 <script lang="ts">
-	import {getAppContext} from '$lib';
+	import {getAppContext} from '#lib';
 	import {createHud} from './hud';
-	import GameClock from '$lib/game/ui/GameClock.svelte';
+	import GameClock from '#lib/game/ui/GameClock.svelte';
 	import DPad from './DPad.svelte';
 	import LootPanel from './LootPanel.svelte';
 	import TableStatus from './TableStatus.svelte';
-	import Button from '$lib/shadcn/ui/button/button.svelte';
-	import TablePanel from '$lib/game/lobby/ui/TablePanel.svelte';
-	import TableLobby from '$lib/game/lobby/ui/TableLobby.svelte';
-	import {tableSettingsOf} from '$lib/game/lobby/table';
+	import Button from '#lib/shadcn/ui/button/button.svelte';
+	import TablePanel from '#lib/game/lobby/ui/TablePanel.svelte';
+	import TableLobby from '#lib/game/lobby/ui/TableLobby.svelte';
+	import {tableSettingsOf} from '#lib/game/lobby/table.js';
 	import {createTableStatus} from './table-status';
 
 	const context = getAppContext();
@@ -36,7 +36,7 @@
 	// A turn the chain holds and this browser has lost. Usually recovered
 	// without the player ever seeing this, by searching the walks the maze
 	// allows; the notice is what is left when the search cannot answer. See
-	// $lib/world/recover-submission.
+	// #lib/world/recover-submission.js.
 	const recovery = game.recovery;
 	const plannedActions = game.planning.actions;
 	const activeIdentity = game.activeIdentity;

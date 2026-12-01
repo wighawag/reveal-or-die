@@ -15,9 +15,9 @@
 	again.
 -->
 <script lang="ts">
-	import * as Modal from '$lib/core/ui/modal/index.js';
-	import Button from '$lib/shadcn/ui/button/button.svelte';
-	import {getAppContext} from '$lib';
+	import * as Modal from '#lib/core/ui/modal/index.js';
+	import Button from '#lib/shadcn/ui/button/button.svelte';
+	import {getAppContext} from '#lib';
 	import {createHud} from './hud';
 	import {createDeathAcknowledgement} from './death-ack';
 

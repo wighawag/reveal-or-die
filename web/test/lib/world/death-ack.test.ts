@@ -3,7 +3,7 @@ import {
 	createDeathAcknowledgement,
 	deathAckKey,
 	type AckStorage,
-} from '$lib/world/ui/death-ack';
+} from '#lib/world/ui/death-ack.js';
 
 /**
  * Acknowledging a death, durably.

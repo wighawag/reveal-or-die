@@ -25,10 +25,10 @@
  */
 import {derived, get, writable, type Readable} from 'svelte/store';
 import type {Abi} from 'viem';
-import type {TypedDeployments} from '$lib/deployments-store';
-import type {CoreServices} from '$lib/context/core';
-import type {TableLobby, TableOptions} from '$lib/game/lobby/table';
-import {sendMove} from '$lib/game/core/commit-reveal/send';
+import type {TypedDeployments} from '#lib/deployments-store.js';
+import type {CoreServices} from '#lib/context/core.js';
+import type {TableLobby, TableOptions} from '#lib/game/lobby/table.js';
+import {sendMove} from '#lib/game/core/commit-reveal/send.js';
 
 // ---------------------------------------------------------------------------
 // The mode, and the lobby
@@ -85,7 +85,7 @@ export const tableOptions: TableOptions = {
 };
 
 /**
- * THIS GAME'S TABLES (`$lib/game/lobby/table`'s `TableLobby`): a table is the
+ * THIS GAME'S TABLES (`#lib/game/lobby/table.js`'s `TableLobby`): a table is the
  * world's record with the game at the table's address, the ABI of
  * `GameTableImplementation`, the config `030_deploy_tables.ts` records on the
  * factory, and the block the table was opened in.

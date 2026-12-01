@@ -1,6 +1,6 @@
 <script lang="ts">
-	import {browser} from '$lib/kit/environment';
-	import {url} from '$lib/kit/paths';
+	import {browser} from '#lib/kit/environment.js';
+	import {url} from '#lib/kit/paths.js';
 	import {onMount} from 'svelte';
 	import {fade} from 'svelte/transition';
 	import {splash} from './splash';

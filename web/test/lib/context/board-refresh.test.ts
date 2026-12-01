@@ -3,8 +3,8 @@ import {get, writable} from 'svelte/store';
 import {
 	canTakeTurnNow as frameworkCanTakeTurnNow,
 	onEachNewCycle,
-} from '$lib/game/core/commit-reveal-game';
-import type {CyclePhase} from '$lib/world/context';
+} from '#lib/game/core/commit-reveal-game.js';
+import type {CyclePhase} from '#lib/world/context.js';
 
 /**
  * The turn gate as this game composes it: the framework's, told that this game

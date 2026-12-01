@@ -1,10 +1,10 @@
-import type {GameIdentity} from '$lib/game/identity';
+import type {GameIdentity} from '#lib/game/identity.js';
 import {describe, expect, it} from 'vitest';
 import {get, writable, type Readable} from 'svelte/store';
-import {createPlanning} from '$lib/world/planning';
-import type {WorldConfig} from '$lib/world/config';
-import type {Action} from '$lib/world/commit-reveal';
-import type {SubmissionState, SubmissionStore} from '$lib/game/core/submission';
+import {createPlanning} from '#lib/world/planning.js';
+import type {WorldConfig} from '#lib/world/config.js';
+import type {Action} from '#lib/world/commit-reveal.js';
+import type {SubmissionState, SubmissionStore} from '#lib/game/core/submission.js';
 import {
 	ActionType,
 	bigIntIDToXY,

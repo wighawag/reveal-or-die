@@ -8,10 +8,10 @@ import {
 } from 'viem';
 import {privateKeyToAccount} from 'viem/accounts';
 import {readable} from 'svelte/store';
-import {lobby as gameLobby} from '$lib/context/index';
-import type {DeploymentsStore} from '$lib/deployments-store';
-import {encodeTableMode, ETH_MODE} from '$lib/world/table';
-import {createEmbeddedWorld, type EmbeddedWorld} from '$lib/embedded';
+import {lobby as gameLobby} from '#lib/context/index.js';
+import type {DeploymentsStore} from '#lib/deployments-store.js';
+import {encodeTableMode, ETH_MODE} from '#lib/world/table.js';
+import {createEmbeddedWorld, type EmbeddedWorld} from '#lib/embedded/index.js';
 import {config, extensions} from 'reveal-or-die-contracts/rocketh/config.js';
 import {
 	ActionType,
@@ -25,18 +25,18 @@ import {
 	offlineIdentityOf,
 	playedByTheWorld,
 	stakeForOfflinePlayer,
-} from '$lib/offline';
-import {seatsPlayedByTheWorld, tableOf} from '$lib/game/lobby/seats';
-import {createOfflinePlayers, turnFor} from '$lib/offline-players';
+} from '#lib/offline.js';
+import {seatsPlayedByTheWorld, tableOf} from '#lib/game/lobby/seats.js';
+import {createOfflinePlayers, turnFor} from '#lib/offline-players.js';
 // The secret is the FRAMEWORK's now, and asserting against it here is the point
 // rather than an import detail: what a reload has to reproduce is what this
 // world actually committed with.
-import {playedSeatSecret} from '$lib/game/core/secret';
-import {createAttendanceReader} from '$lib/world/advance';
-import {advancePermitted} from '$lib/game/core/advance';
-import {resolveWorldConfig} from '$lib/world/config';
-import {createPlayedTurnStore} from '$lib/game/core/strategy';
-import {WORLD_STORAGE} from '$lib/world/storage';
+import {playedSeatSecret} from '#lib/game/core/secret.js';
+import {createAttendanceReader} from '#lib/world/advance.js';
+import {advancePermitted} from '#lib/game/core/advance.js';
+import {resolveWorldConfig} from '#lib/world/config.js';
+import {createPlayedTurnStore} from '#lib/game/core/strategy.js';
+import {WORLD_STORAGE} from '#lib/world/storage.js';
 
 /**
  * THE PLAYERS THE WORLD PLAYS, DRIVEN THROUGH A WHOLE ROUND ON A REAL CHAIN.
@@ -463,7 +463,7 @@ describe('the secret a played seat commits with', () => {
 });
 
 describe('a seat with a level', () => {
-	// THE SEAM, adopted (`$lib/world/strategy`): a seat whose level is not
+	// THE SEAM, adopted (`#lib/world/strategy.js`): a seat whose level is not
 	// `random` commits the turn the game's strategy decides, STORED before it
 	// is sent, and reveals it from the store, because a turn decided from the
 	// board cannot be re-derived once the board has moved. reveal-or-die offers

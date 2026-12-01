@@ -1,6 +1,6 @@
 import {describe, expect, it} from 'vitest';
-import {mergeWorldView, type LocalPlan} from '$lib/world/view';
-import {emptyWorld, type Avatar, type WorldState} from '$lib/world/state';
+import {mergeWorldView, type LocalPlan} from '#lib/world/view.js';
+import {emptyWorld, type Avatar, type WorldState} from '#lib/world/state.js';
 
 const PLAYER = '0x1111111111111111111111111111111111111111' as const;
 const OTHER = '0x2222222222222222222222222222222222222222' as const;

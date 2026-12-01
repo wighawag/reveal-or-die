@@ -1,5 +1,5 @@
 import {describe, expect, it} from 'vitest';
-import {createWorldReader, createZonesForCamera} from '$lib/world/state';
+import {createWorldReader, createZonesForCamera} from '#lib/world/state.js';
 import {
 	ZONE_OFFSET,
 	ZONE_SIZE,

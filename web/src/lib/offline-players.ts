@@ -1,23 +1,23 @@
 import {keccak256, encodePacked, zeroAddress, type Abi} from 'viem';
-import type {DeploymentsStore} from '$lib/deployments-store';
-import type {EIP1193ProviderLike} from '$lib/embedded';
+import type {DeploymentsStore} from '#lib/deployments-store.js';
+import type {EIP1193ProviderLike} from '#lib/embedded/index.js';
 import {
 	createPlayedKeys,
 	createSerialisedLoop,
 	type SerialisedLoop,
-} from '$lib/game/core/played';
-import {playedSeatSecret} from '$lib/game/core/secret';
+} from '#lib/game/core/played.js';
+import {playedSeatSecret} from '#lib/game/core/secret.js';
 import {
 	RANDOM_LEVEL,
 	decidePlayedTurn,
 	seededRandom,
 	type PlayedTurnStore,
 	type Strategy,
-} from '$lib/game/core/strategy';
-import {createCycleReader} from '$lib/world/advance';
-import type {WorldSeatStrategyFactory} from '$lib/world/strategy';
-import type {WorldConfig} from '$lib/world/config';
-import {isTableGame} from '$lib/world/table';
+} from '#lib/game/core/strategy.js';
+import {createCycleReader} from '#lib/world/advance.js';
+import type {WorldSeatStrategyFactory} from '#lib/world/strategy.js';
+import type {WorldConfig} from '#lib/world/config.js';
+import {isTableGame} from '#lib/world/table.js';
 import {
 	ActionType,
 	bigIntIDToXY,
@@ -51,7 +51,7 @@ import {
  * WHAT IS NO LONGER HERE IS THE MACHINERY. The keyring that sends a call and
  * waits for inclusion, the loop that serialises passes and queues a poke that
  * arrives during one, and the subscription that pokes when the human acts are
- * `$lib/game/core/played`'s; the secret is `$lib/game/core/secret`'s. They moved
+ * `#lib/game/core/played.js`'s; the secret is `#lib/game/core/secret.js`'s. They moved
  * because this file and the template's agreed on them to the character, which is
  * what earns a framework half in this tree. WHAT IS LEFT is everything the two
  * disagreed about, and the three sections below are exactly it: how a turn is
@@ -64,7 +64,7 @@ import {
  * (A seat WITH A LEVEL is the exception, by design: its turn is decided from
  * the board by the game's strategy, which cannot be re-derived once the board
  * moves, so it is STORED before it is committed and opened from the store;
- * see `$lib/game/core/strategy`. The secret stays derived even then. What
+ * see `#lib/game/core/strategy.js`. The secret stays derived even then. What
  * follows is the `random` seat, which is every seat in this game.)
  *
  * Both the secret and the actions are DERIVED rather than stored, so a reload
@@ -130,12 +130,12 @@ import {
 export type OfflinePlayer = {
 	/**
 	 * How this seat plays: absent or `random` is the derived walk below;
-	 * anything else is the game's strategy (`$lib/world/strategy`), its turn
+	 * anything else is the game's strategy (`#lib/world/strategy.js`), its turn
 	 * decided at commit and stored before it is sent.
 	 */
 	level?: string;
 	privateKey: `0x${string}`;
-	/** The avatar id. Derived from the address; see `$lib/offline`. */
+	/** The avatar id. Derived from the address; see `#lib/offline.js`. */
 	identity: bigint;
 };
 
@@ -314,7 +314,7 @@ export function createOfflinePlayers(params: {
 	 */
 	onActed?: () => void;
 	/**
-	 * What plays a seat whose level is not `random` (`$lib/world/strategy`,
+	 * What plays a seat whose level is not `random` (`#lib/world/strategy.js`,
 	 * built here on this pass's own client), and where its decided turns are
 	 * kept. Both or neither: without them every seat plays the derived walk, as
 	 * before levels.

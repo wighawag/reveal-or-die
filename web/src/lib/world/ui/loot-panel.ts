@@ -3,8 +3,8 @@
  * only gathers the stores it reads, for `LootPanel.svelte`.
  */
 import {derived, readable, type Readable} from 'svelte/store';
-import type {Context} from '$lib/context/types';
-import {formatBalance} from '$lib/core/utils/format/balance';
+import type {Context} from '#lib/context/types.js';
+import {formatBalance} from '#lib/core/utils/format/balance.js';
 import {lootModel, lootPanelOf, type LootPanel} from '../loot';
 import type {WorldTableState} from '../table';
 

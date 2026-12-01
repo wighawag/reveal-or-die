@@ -101,7 +101,7 @@ void _identityIsCarryable;
  * with. The setup gate turns that into an instruction instead of a dead board.
  *
  * A plain `Readable` and nothing more, on purpose, and this repo is the
- * reason that works. THIS game's store (`$lib/world/active-avatar`) also
+ * reason that works. THIS game's store (`#lib/world/active-avatar.js`) also
  * offers `select(avatarID)`, because an account can own several avatars and
  * somebody has to pick; the template has exactly one identity per account and
  * nothing to choose, so carrying `select` upstream would have shipped a
@@ -118,7 +118,7 @@ export type ActiveIdentityStore = Readable<GameIdentity | undefined>;
  * the identity IS the account and one construction serves the whole app. This
  * game CHOOSES: an account can own several avatars, so something has to pick
  * one and remember the pick. That something is
- * {@link $lib/world/active-avatar.createActiveAvatar}, which reads what the
+ * {@link #lib/world/active-avatar.createActiveAvatar}, which reads what the
  * account has in custody, refuses an avatar with no life left, prefers one
  * already standing in the world, and remembers the choice per owner across
  * reloads. It returns a store that satisfies `ActiveIdentityStore` and adds

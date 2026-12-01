@@ -1,7 +1,7 @@
 import {describe, it, expect, afterEach} from 'vitest';
-import {createContext} from '$lib/context/index';
-import {createEmbeddedWorld, type EmbeddedWorld} from '$lib/embedded';
-import buildTimeDeployments from '$lib/deployments';
+import {createContext} from '#lib/context/index.js';
+import {createEmbeddedWorld, type EmbeddedWorld} from '#lib/embedded/index.js';
+import buildTimeDeployments from '#lib/deployments';
 import {config, extensions} from 'reveal-or-die-contracts/rocketh/config.js';
 import {
 	OFFLINE_DEPLOYMENT,
@@ -11,24 +11,24 @@ import {
 	stakeForEveryoneAtTheTable,
 	stakeForEveryoneInTheWorld,
 	stakeForOfflinePlayer,
-} from '$lib/offline';
+} from '#lib/offline.js';
 import {
 	SEATS_BY_DEFAULT,
 	seatsPlayedByTheWorld,
 	tableOf,
 	type Table,
-} from '$lib/game/lobby/seats';
-import {resolveWorldConfig} from '$lib/world/config';
+} from '#lib/game/lobby/seats.js';
+import {resolveWorldConfig} from '#lib/world/config.js';
 import {createPublicClient, createWalletClient, custom} from 'viem';
 import {privateKeyToAccount} from 'viem/accounts';
-import {lobby as gameLobby} from '$lib/context/index';
-import {TABLE_SEATS} from '$lib/game/lobby/lobby';
+import {lobby as gameLobby} from '#lib/context/index.js';
+import {TABLE_SEATS} from '#lib/game/lobby/lobby.js';
 import {
 	seatTheOfflineTable,
 	type OfflineTableCreator,
-} from '$lib/game/lobby/offline-table';
-import {readRoster} from '$lib/game/lobby/table';
-import {encodeTableMode, AVATAR_MODE, ETH_MODE} from '$lib/world/table';
+} from '#lib/game/lobby/offline-table.js';
+import {readRoster} from '#lib/game/lobby/table.js';
+import {encodeTableMode, AVATAR_MODE, ETH_MODE} from '#lib/world/table.js';
 
 // No `.svelte.` infix, so this runs in the `server` project: node, no DOM.
 // That is not a compromise, it is the harness this deserves - webevm's core
@@ -248,7 +248,7 @@ describe('this game’s offline world', () => {
 
 /**
  * A TABLE IN THIS GAME'S OFFLINE WORLD (stratagems' plan, step OT3, OT3-3 to
- * OT3-5, OT3-12): the boot's chain half, as `$lib/offline` runs it, in node.
+ * OT3-5, OT3-12): the boot's chain half, as `#lib/offline.js` runs it, in node.
  * The table is created by the person's account (here a key, there the world's
  * wallet), every seat taken AT it by the mode's rail, started, and its address
  * recorded; a reload repeats nothing; a record the chain does not hold is

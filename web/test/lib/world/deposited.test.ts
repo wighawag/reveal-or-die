@@ -6,8 +6,8 @@ import {
 	isAtRisk,
 	type DepositedAvatar,
 	type DepositedState,
-} from '$lib/world/deposited';
-import {chooseActiveAvatar} from '$lib/world/active-avatar';
+} from '#lib/world/deposited.js';
+import {chooseActiveAvatar} from '#lib/world/active-avatar.js';
 
 const avatar = (o: Partial<DepositedAvatar> = {}): DepositedAvatar => ({
 	avatarID: 1n,

@@ -31,9 +31,9 @@
  * fetched.
  */
 import {get, writable, type Readable} from 'svelte/store';
-import type {LiveCommitment} from '$lib/game/core/recovery';
-import type {Context} from '$lib/context/types';
-import {onchainIdentity} from '$lib/game/identity';
+import type {LiveCommitment} from '#lib/game/core/recovery.js';
+import type {Context} from '#lib/context/types.js';
+import {onchainIdentity} from '#lib/game/identity.js';
 import {sendWorldTransaction} from './commit-reveal';
 import type {CommitRevealDeps} from './commit-reveal';
 

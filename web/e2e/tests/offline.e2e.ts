@@ -34,7 +34,7 @@ import {seatsPlayedByTheWorld, tableOf} from '../../src/lib/game/lobby/seats';
  *
  * IT NOW ALSO SAYS WHOSE CHROME IS ABOVE THE BOARD, and that is a browser
  * question too. This surface declares a chrome of its own (`routes/offline/+page.ts`
- * and `$lib/offline-chrome`), so the app's account, its connection state and its
+ * and `#lib/offline-chrome.js`), so the app's account, its connection state and its
  * credits must be ABSENT here - a world generated the wallet, so showing that
  * address where the app shows the player's own says "your account changed" to
  * anyone who played online first. `check` sees a declaration and cannot see what
@@ -69,7 +69,7 @@ import {seatsPlayedByTheWorld, tableOf} from '../../src/lib/game/lobby/seats';
  * The avatars the world plays, computed the way the world computes them.
  *
  * `avatarIDFor` from the contracts package rather than `offlineIdentityOf` from
- * `$lib/offline`: they are the same function, and importing the world module
+ * `#lib/offline.js`: they are the same function, and importing the world module
  * into the playwright process would drag a chain implementation and an
  * IndexedDB persistence layer in with it for the sake of one line of
  * arithmetic.

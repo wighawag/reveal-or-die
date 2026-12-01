@@ -11,10 +11,10 @@
  */
 import {AnimatedSprite, Container, Graphics, Texture} from 'pixi.js';
 import {LoadingSprite} from './LoadingSprite';
-import {Blockie} from '$lib/core/utils/ethereum/blockie';
+import {Blockie} from '#lib/core/utils/ethereum/blockie.js';
 import type {Position} from 'reveal-or-die-contracts';
 import type {AvatarView} from '../view';
-import {sprites, spritesReady} from '$lib/game/render/pixi/assets';
+import {sprites, spritesReady} from '#lib/game/render/pixi/assets.js';
 import {createWalk, type Walk} from './walk';
 
 /**

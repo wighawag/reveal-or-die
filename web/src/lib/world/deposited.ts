@@ -9,7 +9,7 @@
  * can this player take a turn at all.
  */
 import {derived, get, writable, type Readable} from 'svelte/store';
-import type {Context} from '$lib/context/types';
+import type {Context} from '#lib/context/types.js';
 
 /**
  * An avatar the contract holds for this owner, as `avatarsPerOwner` returns it.

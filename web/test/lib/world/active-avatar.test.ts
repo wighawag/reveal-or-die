@@ -4,12 +4,12 @@ import {
 	activeAvatarStorageKey,
 	chooseActiveAvatar,
 	createActiveAvatar,
-} from '$lib/world/active-avatar';
+} from '#lib/world/active-avatar.js';
 import {
 	hasAvatarInGame,
 	type DepositedAvatar,
 	type DepositedState,
-} from '$lib/world/deposited';
+} from '#lib/world/deposited.js';
 
 /**
  * One active avatar per client, and which one.

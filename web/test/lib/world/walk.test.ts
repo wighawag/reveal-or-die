@@ -1,5 +1,5 @@
 import {describe, expect, it} from 'vitest';
-import {createWalk} from '$lib/world/render/walk';
+import {createWalk} from '#lib/world/render/walk.js';
 
 /**
  * The replacement for a tweening library, and the reason it is worth having as

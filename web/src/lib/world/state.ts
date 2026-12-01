@@ -10,8 +10,8 @@
 import type {
 	TypedDeployments,
 	TypedPublicClient,
-} from '$lib/core/connection/types';
-import type {ZonesForCamera, ZonesReader} from '$lib/onchain/state';
+} from '#lib/core/connection/types.js';
+import type {ZonesForCamera, ZonesReader} from '#lib/onchain/state.js';
 import {
 	bigIntIDToXY,
 	zoneCoord,

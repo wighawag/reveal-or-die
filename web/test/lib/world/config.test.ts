@@ -1,6 +1,6 @@
 import {describe, expect, it} from 'vitest';
 import {ACTIONS_BESIDES_MOVES} from 'reveal-or-die-contracts';
-import {resolveWorldConfig} from '$lib/world/config';
+import {resolveWorldConfig} from '#lib/world/config.js';
 
 /**
  * ONE REVEAL HOLDS ONE TURN, and a reveal longer than the deployment's

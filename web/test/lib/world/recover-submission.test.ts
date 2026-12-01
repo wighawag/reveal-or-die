@@ -6,8 +6,8 @@ import {
 	searchForTurn,
 	SEARCH_BUDGET,
 	type SearchOutcome,
-} from '$lib/world/recover-submission';
-import type {LiveCommitment, RecoveryState} from '$lib/game/core/recovery';
+} from '#lib/world/recover-submission.js';
+import type {LiveCommitment, RecoveryState} from '#lib/game/core/recovery.js';
 import {
 	ActionType,
 	CellType,
@@ -18,7 +18,7 @@ import {
 	type Action,
 	type Position,
 } from 'reveal-or-die-contracts';
-import {buildWorldCommitment} from '$lib/world/commit-reveal';
+import {buildWorldCommitment} from '#lib/world/commit-reveal.js';
 
 const SECRET = ('0x' + '11'.repeat(32)) as `0x${string}`;
 

@@ -2,7 +2,7 @@
  * This game's own additions to the trace.
  *
  * The mechanism and everything the template composes for every app are in
- * `$lib/game/core/diagnostics`: the modal candidates, RPC health and each of
+ * `#lib/game/core/diagnostics.js`: the modal candidates, RPC health and each of
  * its inputs, the signer's balance, the submission and the cycle. Read that file
  * first; it is also where the argument for watching from OUTSIDE rather than
  * instrumenting `core/` lives, and it is the reason this file exists at all
@@ -21,8 +21,8 @@
  * `?debug` does nothing, the level defaults to warn so the namespaces alone are
  * silent, and the namespace selection persists while the level does not).
  */
-import {DIAG, startCoreDiagnostics, watch} from '$lib/game/core/diagnostics';
-import type {Context} from '$lib/context/types';
+import {DIAG, startCoreDiagnostics, watch} from '#lib/game/core/diagnostics.js';
+import type {Context} from '#lib/context/types.js';
 
 export function startDiagnostics(context: Context): () => void {
 	const stops = [startCoreDiagnostics(context)];

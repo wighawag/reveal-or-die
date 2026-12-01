@@ -6,7 +6,7 @@ import {
 	createDeadReleaser,
 	deadOnBoard,
 	THIS_CONTRACT_JUDGES_AN_ADVANCE,
-} from '$lib/world/advance';
+} from '#lib/world/advance.js';
 
 /**
  * This game's half of the cycle moving, from the client's side.

@@ -4,7 +4,7 @@
  * STATEFUL rendering: one display object per avatar, created when it first
  * appears, updated when it changes, destroyed when it goes. The create /
  * update / destroy bookkeeping is the framework's
- * (`$lib/game/render/stateful`); what is left here is only the part about
+ * (`#lib/game/render/stateful.js`); what is left here is only the part about
  * avatars.
  *
  * Nothing here reads the chain or knows the rules. It mirrors what the view
@@ -12,13 +12,13 @@
  * than a place logic accumulates.
  */
 import type {Container} from 'pixi.js';
-import type {GameRenderer} from '$lib/game/core/seams';
-import {createStatefulRenderer} from '$lib/game/render/stateful';
-import type {Changed} from '$lib/game/render/reconcile';
-import type {ViewStateStore} from '$lib/view';
+import type {GameRenderer} from '#lib/game/core/seams.js';
+import {createStatefulRenderer} from '#lib/game/render/stateful.js';
+import type {Changed} from '#lib/game/render/reconcile.js';
+import type {ViewStateStore} from '#lib/view/index.js';
 import type {AvatarView, WorldView} from '../view';
 import {AvatarObject} from './AvatarObject';
-import {loadWorldAssets} from '$lib/game/render/pixi/assets';
+import {loadWorldAssets} from '#lib/game/render/pixi/assets.js';
 import {createTerrainLayer, type TerrainLayer} from './terrain';
 
 /**
