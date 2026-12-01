@@ -14,7 +14,10 @@
  */
 import type {GameIdentity} from '#lib/game/identity.js';
 import {derived, get, type Readable} from 'svelte/store';
-import type {SubmissionState, SubmissionStore} from '#lib/game/core/submission.js';
+import type {
+	SubmissionState,
+	SubmissionStore,
+} from '#lib/game/core/submission.js';
 import {
 	cellTypeAt,
 	CellType,

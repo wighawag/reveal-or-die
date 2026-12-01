@@ -7,11 +7,18 @@ import {holdResolvingCycle} from '#lib/world/hold.js';
 import {createPlanning} from '#lib/world/planning.js';
 import {createHud} from '#lib/world/ui/hud.js';
 import {createViewState} from '#lib/view/index.js';
-import {mergeWorldView, type AvatarView, type WorldView} from '#lib/world/view.js';
+import {
+	mergeWorldView,
+	type AvatarView,
+	type WorldView,
+} from '#lib/world/view.js';
 import {emptyWorld, type Avatar, type WorldState} from '#lib/world/state.js';
 import type {Action} from '#lib/world/commit-reveal.js';
 import type {WorldConfig} from '#lib/world/config.js';
-import type {SubmissionState, SubmissionStore} from '#lib/game/core/submission.js';
+import type {
+	SubmissionState,
+	SubmissionStore,
+} from '#lib/game/core/submission.js';
 import type {Context} from '#lib/context/types.js';
 import {ActionType, xyToBigIntID, type Position} from 'reveal-or-die-contracts';
 
