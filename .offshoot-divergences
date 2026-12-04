@@ -29,6 +29,7 @@
 
 # The repo's identity, documents and workspace
 README.md                                              reveal-or-die's README: the game, its rules, how to play and run it
+LICENSE                                                the game's own MIT notice (2025), not the template's
 .gitignore                                             agent scratch artifacts, and the game's own outputs
 .offshoot-omissions                                    this game's own omissions: the reference game, the suites that play it, what the game replaces
 package.json                                           the game's scripts and settings ("lan", "e2e"), and the LAN package's pnpmDepsHash for this lockfile

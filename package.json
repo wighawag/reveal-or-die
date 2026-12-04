@@ -3,16 +3,20 @@
 	"version": "0.0.0",
 	"private": true,
 	"type": "module",
+	"license": "MIT",
 	"lan": {
-		"pnpmDepsHash": "sha256-07yia0JVJz4nYugjQPDpxHtEK+tTMsLEliMYYXxCdMY=",
+		"pnpmDepsHash": "sha256-ysDcYEomj2KJ6NeshMU/U+0HNN7Vung7Okfke8cN7bs=",
 		"preBuild": "(cd contracts && pnpm generate_areas)",
 		"name": "reveal-or-die"
 	},
-	"packageManager": "pnpm@10.28.1",
+	"packageManager": "pnpm@11.29.0",
+	"engines": {
+		"node": ">=24"
+	},
 	"devDependencies": {
 		"reveal-or-die-contracts": "workspace:*",
 		"expand-vars": "^0.1.0",
-		"ldenv": "^0.8.1",
+		"ldenv": "^0.10.0",
 		"localup": "^0.1.1",
 		"localup-ethereum": "^0.1.0",
 		"set-defaults": "^0.0.5",
@@ -52,6 +56,9 @@
 		"web:check:watch": "pnpm --filter ./web check:watch",
 		"---------------------- DEPLOY ----------------------": "",
 		"test": "pnpm contracts:test",
+		"verify": "pnpm web:check && pnpm --filter ./web test:unit && pnpm --filter ./contracts typescript && pnpm test",
+		"-- 'verify' is what a green tree means, and .github/workflows/test.yml --": "",
+		"-- runs it, with format:check, on every push and pull request ----------": "",
 		"build": "ldrun --git -d localhost pnpm contracts:build @@MODE ~~ pnpm web:build @@MODE @@",
 		"serve": "pnpm run --filter ./web serve",
 		"---------------------- WEB USING EXISTING DEPLOYMENT ----------------------": "",
