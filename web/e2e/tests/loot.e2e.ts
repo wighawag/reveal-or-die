@@ -1,4 +1,4 @@
-import type {Page} from '@playwright/test';
+import type {Page, TestInfo} from '@playwright/test';
 import {
 	createPublicClient,
 	createWalletClient,
@@ -6,13 +6,18 @@ import {
 	http,
 	parseAbiItem,
 	type Abi,
+	type Hash,
 } from 'viem';
+import {generatePrivateKey, privateKeyToAccount} from 'viem/accounts';
 import {
 	avatarIDFor,
+	cellTypeAt,
 	commitmentHash,
 	ActionType,
 	salePriceOf,
 	xyToBigIntID,
+	zoneIDFromZoneCoords,
+	ZONE_SIZE,
 	type Action,
 } from 'reveal-or-die-contracts';
 import {test, expect, describe} from '../fixtures/test';
@@ -36,17 +41,30 @@ import {
  *
  * About nine cycles of the local clock (30 + 10 s), most of them waiting for
  * the body to fall more than `numMissesAllowed` cycles behind.
+ *
+ * EVERY COPY HAS A PLACE OF ITS OWN (reveal-or-die `work`:
+ * `the-loot-e2e-is-flaky`). Copies of this test run at the same time on one
+ * chain (`--repeat-each` at two workers, or a retry), and the collect button
+ * collects whatever bodies lie on the cell, so two copies sharing a cell
+ * collected each other's bodies and were paid for them. So each copy plays in a
+ * zone of its own, every zone being a walled room with the same layout, and
+ * its body has an owner of its own (a fresh key, which also keeps one copy's
+ * commit off another's nonce).
  */
 
 const RPC_URL =
 	(globalThis as any).process.env.E2E_RPC_URL ||
 	`http://127.0.0.1:${(globalThis as any).process.env.E2E_RPC_PORT ?? 8545}`;
 
-/** A node account outside the e2e wallets' list: the body's owner. */
-const BODY_OWNER = '0xdD2FD4581271e230360230F9337D5c0430Bf44C0' as const;
 const SECRET = `0x${'b0d1'.padStart(64, '0')}` as const;
+const ZERO = '0x0000000000000000000000000000000000000000' as const;
 
-/** Where the two avatars meet: walkable cells beside each other. */
+type Cell = {x: number; y: number};
+
+/**
+ * Where the two avatars meet, in the zone at the origin: walkable cells beside
+ * each other. A copy plays the same layout in its own zone (`placeOf`).
+ */
 const OURS = {x: 0, y: 1};
 const BODY = {x: 0, y: 2};
 /** From the body's cell to the exit tile at (3,5). */
@@ -62,6 +80,43 @@ const TO_THE_EXIT = [
 ];
 
 type Deployment = {address: `0x${string}`; abi: Abi; linkedData?: unknown};
+
+/**
+ * This copy's zone, and the cells above moved into it.
+ *
+ * One zone per copy that can be in flight on the chain at once: every repeat,
+ * and every retry of it. Zone row 1, so that no other suite's avatar (they
+ * enter around the origin) is ever in it.
+ */
+function placeOf(testInfo: TestInfo) {
+	const lane =
+		testInfo.retry * testInfo.project.repeatEach + testInfo.repeatEachIndex;
+	const zone = {x: lane, y: 1};
+	const shift = (c: Cell): Cell => ({
+		x: c.x + zone.x * ZONE_SIZE,
+		y: c.y + zone.y * ZONE_SIZE,
+	});
+	const place = {
+		zone: zoneIDFromZoneCoords(zone.x, zone.y),
+		ours: shift(OURS),
+		body: shift(BODY),
+		toTheExit: TO_THE_EXIT.map(shift),
+	};
+	// The zones share one layout today (`Areas.getAreaFromHash` picks among one
+	// area). Checked rather than assumed, so a map with more than one area fails
+	// here and not as a refused move nine cycles later.
+	for (const [from, to] of [
+		[OURS, place.ours],
+		[BODY, place.body],
+		...TO_THE_EXIT.map((c, i) => [c, place.toTheExit[i]]),
+	] as [Cell, Cell][]) {
+		expect(
+			cellTypeAt(to.x, to.y),
+			`zone ${zone.x},${zone.y} should have the layout of the origin's`,
+		).toBe(cellTypeAt(from.x, from.y));
+	}
+	return place;
+}
 
 const READ = `
 	const read = (store) => {
@@ -142,9 +197,10 @@ describe('A body', () => {
 	test('is collected, shared, and paid out when the avatar is taken out, which keeps its own stake', async ({
 		connectedPage,
 		authoriseBrowser,
-	}) => {
+	}, testInfo) => {
 		test.setTimeout(900_000);
 		const page = connectedPage;
+		const place = placeOf(testInfo);
 		await authoriseToPlay(page, authoriseBrowser);
 		await clearAnyMissedReveal(page);
 		await stakeAnAvatar(page);
@@ -152,11 +208,26 @@ describe('A body', () => {
 		const {Game, AvatarsSale, Avatars} = await deploymentsOf(page);
 
 		const node = createPublicClient({transport: http(RPC_URL)});
+		const bodyOwner = privateKeyToAccount(generatePrivateKey());
 		const owner = createWalletClient({
-			account: BODY_OWNER,
+			account: bodyOwner,
 			transport: http(RPC_URL),
-			chain: null,
+			chain: {
+				id: await node.getChainId(),
+				name: 'e2e',
+				nativeCurrency: {name: 'Ether', symbol: 'ETH', decimals: 18},
+				rpcUrls: {default: {http: [RPC_URL]}},
+			},
 		});
+		/**
+		 * Mined, and SUCCEEDED. The e2e node runs `--network local`, which does not
+		 * throw on a failed transaction, so a mined revert is only seen here; left
+		 * unchecked it surfaced one step later as something else.
+		 */
+		const mined = async (hash: Hash, what: string) => {
+			const receipt = await node.waitForTransactionReceipt({hash});
+			expect(receipt.status, `${what} should succeed`).toBe('success');
+		};
 		const read = (
 			contract: Deployment,
 			functionName: string,
@@ -171,73 +242,89 @@ describe('A body', () => {
 			(AvatarsSale.linkedData as {stakeAmount: string}).stakeAmount,
 		);
 		expect(await read(Avatars, 'stakeOf', [ours])).toBe(stake);
+		// nobody has ever stood in this copy's zone, so nothing lying in it is
+		// anybody else's
+		const [inZone] = (await read(Game, 'getAvatarsInZone', [
+			place.zone,
+			0n,
+			1n,
+		])) as [unknown[]];
+		expect(inZone, 'this copy should have its zone to itself').toEqual([]);
 
-		// THE BODY: bought into the game by a node account, entered beside ours.
+		// THE BODY: bought into the game by a key of its own, entered beside ours.
 		await node.request({
 			method: 'hardhat_setBalance' as never,
-			params: [BODY_OWNER, '0x56BC75E2D63100000'] as never,
+			params: [bodyOwner.address, '0x56BC75E2D63100000'] as never,
 		});
 		const subID = BigInt(Date.now());
-		const body = avatarIDFor(BODY_OWNER, subID);
-		const bought = await owner.writeContract({
-			...AvatarsSale,
-			functionName: 'purchase',
-			args: [
-				Game.address,
-				subID,
-				encodeAbiParameters([{type: 'address'}], [BODY_OWNER]),
-				'0x0000000000000000000000000000000000000000',
-				0n,
-				'0x0000000000000000000000000000000000000000',
-			],
-			value: salePriceOf(AvatarsSale.linkedData),
-		} as never);
-		await node.waitForTransactionReceipt({hash: bought});
+		const body = avatarIDFor(bodyOwner.address, subID);
+		await mined(
+			await owner.writeContract({
+				...AvatarsSale,
+				functionName: 'purchase',
+				args: [
+					Game.address,
+					subID,
+					encodeAbiParameters([{type: 'address'}], [bodyOwner.address]),
+					ZERO,
+					0n,
+					ZERO,
+				],
+				value: salePriceOf(AvatarsSale.linkedData),
+			} as never),
+			"the body's purchase",
+		);
 		const enter: Action[] = [
-			{actionType: ActionType.Enter, data: xyToBigIntID(BODY.x, BODY.y)},
+			{
+				actionType: ActionType.Enter,
+				data: xyToBigIntID(place.body.x, place.body.y),
+			},
 		];
 		const cycleOf = async () =>
 			(await read(Game, 'getCycleNumber')) as [bigint, boolean];
+		// AT THE START OF A COMMIT PHASE, so the commit is mined inside it. Read
+		// in an arbitrary moment of the phase, the node (a block a second) could
+		// mine it after the phase had already turned to reveal.
+		await expect
+			.poll(async () => (await cycleOf())[1], {timeout: 60_000})
+			.toBe(false);
 		await expect
 			.poll(async () => (await cycleOf())[1], {timeout: 60_000})
 			.toBe(true);
 		const [cycle] = await cycleOf();
-		await node.waitForTransactionReceipt({
-			hash: await owner.writeContract({
+		await mined(
+			await owner.writeContract({
 				...Game,
 				functionName: 'commit',
-				args: [
-					body,
-					commitmentHash(SECRET, enter),
-					'0x0000000000000000000000000000000000000000',
-				],
+				args: [body, commitmentHash(SECRET, enter), ZERO],
 			} as never),
-		});
+			"the body's commit",
+		);
 		await expect
 			.poll(async () => (await cycleOf())[1], {timeout: 60_000})
 			.toBe(false);
 		expect((await cycleOf())[0]).toBe(cycle);
-		await node.waitForTransactionReceipt({
-			hash: await owner.writeContract({
+		await mined(
+			await owner.writeContract({
 				...Game,
 				functionName: 'reveal',
-				args: [
-					body,
-					enter,
-					SECRET,
-					'0x0000000000000000000000000000000000000000',
-				],
+				args: [body, enter, SECRET, ZERO],
 			} as never),
-		});
+			"the body's reveal",
+		);
 
 		// OURS enters beside it, and plays on (an idle avatar commits empty turns
-		// by itself) while the body falls behind and dies.
+		// by itself) while the body falls behind and dies. The board is read
+		// around the camera, so it looks at this copy's zone.
+		await page.evaluate(
+			`globalThis.context.render.cameraControl.follow(${place.ours.x}, ${place.ours.y})`,
+		);
 		await playTurn(page, () =>
-			plan(page, `return planning.enterAt(${JSON.stringify(OURS)});`),
+			plan(page, `return planning.enterAt(${JSON.stringify(place.ours)});`),
 		);
 		await expect
 			.poll(async () => (await boardState(page)).position, {timeout: 60_000})
-			.toEqual(OURS);
+			.toEqual(place.ours);
 		await expect
 			.poll(async () => Number((await read(Game, 'getAvatar', [body])).life), {
 				message: 'the body should be dead once it has missed enough cycles',
@@ -260,7 +347,10 @@ describe('A body', () => {
 
 		// COLLECTED FROM THE HUD: step onto it, and the panel offers it.
 		await playTurn(page, async () => {
-			await plan(page, `return planning.stepTo(${JSON.stringify(BODY)});`);
+			await plan(
+				page,
+				`return planning.stepTo(${JSON.stringify(place.body)});`,
+			);
 			const collect = page.getByTestId('loot-collect');
 			await expect(collect, 'the panel should offer the body').toBeEnabled({
 				timeout: 30_000,
@@ -288,7 +378,7 @@ describe('A body', () => {
 		await playTurn(page, () =>
 			plan(
 				page,
-				`for (const p of ${JSON.stringify(TO_THE_EXIT)}) planning.stepTo(p); return planning.exitAt();`,
+				`for (const p of ${JSON.stringify(place.toTheExit)}) planning.stepTo(p); return planning.exitAt();`,
 			),
 		);
 		await expect
