@@ -57,7 +57,7 @@ The game runs entirely in the browser without requiring any centralized servers 
 
 ### Prerequisites
 
-- **Node.js** (v10 or higher)
+- **Node.js** (v24 or higher)
 - **pnpm** package manager
 - **Zellij** (recommended for development workflow)
 
