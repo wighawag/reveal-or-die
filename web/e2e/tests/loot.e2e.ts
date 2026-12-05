@@ -11,13 +11,15 @@ import {
 import {generatePrivateKey, privateKeyToAccount} from 'viem/accounts';
 import {
 	avatarIDFor,
+	bigIntIDToXY,
+	CellType,
 	cellTypeAt,
 	commitmentHash,
+	isObstacle,
 	ActionType,
 	salePriceOf,
 	xyToBigIntID,
-	zoneIDFromZoneCoords,
-	ZONE_SIZE,
+	zoneID,
 	type Action,
 } from 'reveal-or-die-contracts';
 import {test, expect, describe} from '../fixtures/test';
@@ -46,10 +48,9 @@ import {
  * `the-loot-e2e-is-flaky`). Copies of this test run at the same time on one
  * chain (`--repeat-each` at two workers, or a retry), and the collect button
  * collects whatever bodies lie on the cell, so two copies sharing a cell
- * collected each other's bodies and were paid for them. So each copy plays in a
- * zone of its own, every zone being a walled room with the same layout, and
- * its body has an owner of its own (a fresh key, which also keeps one copy's
- * commit off another's nonce).
+ * collected each other's bodies and were paid for them. So each copy lays its
+ * body on a cell of its own (`placeOf`), and the body has an owner of its own (a
+ * fresh key, which also keeps one copy's commit off another's nonce).
  */
 
 const RPC_URL =
@@ -61,61 +62,99 @@ const ZERO = '0x0000000000000000000000000000000000000000' as const;
 
 type Cell = {x: number; y: number};
 
-/**
- * Where the two avatars meet, in the zone at the origin: walkable cells beside
- * each other. A copy plays the same layout in its own zone (`placeOf`).
- */
-const OURS = {x: 0, y: 1};
-const BODY = {x: 0, y: 2};
-/** From the body's cell to the exit tile at (3,5). */
-const TO_THE_EXIT = [
-	{x: 0, y: 3},
-	{x: 1, y: 3},
-	{x: 2, y: 3},
-	{x: 3, y: 3},
-	{x: 4, y: 3},
-	{x: 4, y: 4},
-	{x: 4, y: 5},
-	{x: 3, y: 5},
+/** The way out of the centre zone. */
+const EXIT: Cell = {x: 3, y: 5};
+const SIDES = [
+	{x: 0, y: 1},
+	{x: 1, y: 0},
+	{x: 0, y: -1},
+	{x: -1, y: 0},
 ];
+const keyOf = (c: Cell) => `${c.x},${c.y}`;
+/** The centre zone: walls on every side, so a walk inside it stays inside. */
+const inCentre = (c: Cell) => c.x >= -8 && c.x <= 7 && c.y >= -8 && c.y <= 7;
+
+/**
+ * The cells a body can lie on: in the centre zone (the only one bomber-world
+ * lets an avatar enter, see its `world/spawn.ts`), on floor, not the exit, and
+ * near enough to it that one turn walks from there and out. Each with the walk.
+ * Farthest from the origin first, which is where the other suites enter.
+ */
+function bodyCells(numMoves: number): {body: Cell; toTheExit: Cell[]}[] {
+	// breadth first from the exit: `towards` is the next step on the way to it
+	const towards = new Map<string, Cell | undefined>([[keyOf(EXIT), undefined]]);
+	const found: Cell[] = [];
+	for (let queue = [EXIT]; queue.length > 0;) {
+		const next: Cell[] = [];
+		for (const cell of queue) {
+			for (const side of SIDES) {
+				const near = {x: cell.x + side.x, y: cell.y + side.y};
+				if (!inCentre(near) || isObstacle(near.x, near.y)) continue;
+				if (towards.has(keyOf(near))) continue;
+				towards.set(keyOf(near), cell);
+				next.push(near);
+			}
+		}
+		found.push(...next);
+		queue = next;
+	}
+	function walkOf(from: Cell | undefined): Cell[] {
+		const walk: Cell[] = [];
+		for (let at = from && towards.get(keyOf(from)); at;) {
+			walk.push(at);
+			at = towards.get(keyOf(at));
+		}
+		return walk;
+	}
+	return found
+		.filter((body) => walkOf(body).length <= numMoves)
+		.sort(
+			(a, b) =>
+				Math.abs(b.x) + Math.abs(b.y) - (Math.abs(a.x) + Math.abs(a.y)) ||
+				a.x - b.x ||
+				a.y - b.y,
+		)
+		.map((body) => ({body, toTheExit: walkOf(body)}));
+}
 
 type Deployment = {address: `0x${string}`; abi: Abi; linkedData?: unknown};
 
 /**
- * This copy's zone, and the cells above moved into it.
+ * This copy's cells: where its body lies, where its own avatar enters beside
+ * it, and the walk from the body's cell out by the exit.
  *
- * One zone per copy that can be in flight on the chain at once: every repeat,
- * and every retry of it. Zone row 1, so that no other suite's avatar (they
- * enter around the origin) is ever in it.
+ * Every copy that can be in flight on the chain at once (every repeat, and
+ * every retry of it) has a lane, and takes only the cells of its lane, so two
+ * copies never pick the same one. Within its lane it takes the first cell where
+ * nothing stands or lies, so what an earlier copy or another suite left on the
+ * chain is stepped around rather than collected.
  */
-function placeOf(testInfo: TestInfo) {
+async function placeOf(
+	testInfo: TestInfo,
+	numMoves: number,
+	occupied: Set<string>,
+) {
+	const lanes = testInfo.project.repeatEach * (testInfo.project.retries + 1);
 	const lane =
 		testInfo.retry * testInfo.project.repeatEach + testInfo.repeatEachIndex;
-	const zone = {x: lane, y: 1};
-	const shift = (c: Cell): Cell => ({
-		x: c.x + zone.x * ZONE_SIZE,
-		y: c.y + zone.y * ZONE_SIZE,
-	});
-	const place = {
-		zone: zoneIDFromZoneCoords(zone.x, zone.y),
-		ours: shift(OURS),
-		body: shift(BODY),
-		toTheExit: TO_THE_EXIT.map(shift),
-	};
-	// The zones share one layout today (`Areas.getAreaFromHash` picks among one
-	// area). Checked rather than assumed, so a map with more than one area fails
-	// here and not as a refused move nine cycles later.
-	for (const [from, to] of [
-		[OURS, place.ours],
-		[BODY, place.body],
-		...TO_THE_EXIT.map((c, i) => [c, place.toTheExit[i]]),
-	] as [Cell, Cell][]) {
-		expect(
-			cellTypeAt(to.x, to.y),
-			`zone ${zone.x},${zone.y} should have the layout of the origin's`,
-		).toBe(cellTypeAt(from.x, from.y));
+	const cells = bodyCells(numMoves);
+	for (let i = lane; i < cells.length; i += lanes) {
+		const {body, toTheExit} = cells[i];
+		if (occupied.has(keyOf(body))) continue;
+		const ours = SIDES.map((side) => ({
+			x: body.x + side.x,
+			y: body.y + side.y,
+		})).find(
+			(c) =>
+				inCentre(c) &&
+				!isObstacle(c.x, c.y) &&
+				cellTypeAt(c.x, c.y) !== CellType.Exit,
+		);
+		if (ours) return {body, ours, toTheExit};
 	}
-	return place;
+	throw new Error(
+		`no free cell for a body in lane ${lane} of ${lanes} (${cells.length} cells, ${occupied.size} occupied)`,
+	);
 }
 
 const READ = `
@@ -200,7 +239,6 @@ describe('A body', () => {
 	}, testInfo) => {
 		test.setTimeout(900_000);
 		const page = connectedPage;
-		const place = placeOf(testInfo);
 		await authoriseToPlay(page, authoriseBrowser);
 		await clearAnyMissedReveal(page);
 		await stakeAnAvatar(page);
@@ -242,14 +280,22 @@ describe('A body', () => {
 			(AvatarsSale.linkedData as {stakeAmount: string}).stakeAmount,
 		);
 		expect(await read(Avatars, 'stakeOf', [ours])).toBe(stake);
-		// nobody has ever stood in this copy's zone, so nothing lying in it is
-		// anybody else's
-		const [inZone] = (await read(Game, 'getAvatarsInZone', [
-			place.zone,
-			0n,
-			1n,
-		])) as [unknown[]];
-		expect(inZone, 'this copy should have its zone to itself').toEqual([]);
+		// every avatar in the centre zone, standing or lying, at the time of the
+		// choice (`getAvatarsInZone` pages through all it ever held)
+		const occupied = new Set<string>();
+		for (let from = 0n, more = true; more;) {
+			const [avatars, hasMore] = (await read(Game, 'getAvatarsInZone', [
+				zoneID(0, 0),
+				from,
+				100n,
+			])) as [{position: bigint}[], boolean];
+			for (const avatar of avatars)
+				occupied.add(keyOf(bigIntIDToXY(avatar.position)));
+			from += BigInt(avatars.length);
+			more = hasMore && avatars.length > 0;
+		}
+		const config = (await read(Game, 'getConfig')) as {numMoves: bigint};
+		const place = await placeOf(testInfo, Number(config.numMoves), occupied);
 
 		// THE BODY: bought into the game by a key of its own, entered beside ours.
 		await node.request({
@@ -314,11 +360,7 @@ describe('A body', () => {
 		);
 
 		// OURS enters beside it, and plays on (an idle avatar commits empty turns
-		// by itself) while the body falls behind and dies. The board is read
-		// around the camera, so it looks at this copy's zone.
-		await page.evaluate(
-			`globalThis.context.render.cameraControl.follow(${place.ours.x}, ${place.ours.y})`,
-		);
+		// by itself) while the body falls behind and dies.
 		await playTurn(page, () =>
 			plan(page, `return planning.enterAt(${JSON.stringify(place.ours)});`),
 		);
