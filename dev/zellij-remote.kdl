@@ -3,10 +3,10 @@ layout {
 		
 	}
 	pane split_direction="vertical" {
-		pane name="web" command="pnpm"  {
+		pane name="web" command="grun"  {
 			args "web:dev"
 		}
-		pane name="svelte-check" command="pnpm"  {
+		pane name="svelte-check" command="grun"  {
 			args "--filter" "./web" "check:watch"
 		}
 	}
@@ -15,17 +15,17 @@ layout {
 		// pane name="local node" command="anvil"  {
 		// 	args "--block-time" "1"
 		// }
-		pane name="local node" command="pnpm"  {
-			args "--filter" "./onchain/evm" "local_node"
+		pane name="local node" command="grun"  {
+			args "--filter" "./contracts" "node:local"
 		}
-		pane name="watch and compile" command="pnpm"  {
-			args "--filter" "./onchain/evm" "compile:watch"
+		pane name="watch and compile" command="grun"  {
+			args "--filter" "./contracts" "compile:watch"
 		}
-		pane name="watch and deploy 2 " command="pnpm"  {
-			args "--filter" "./onchain/evm" "deploy:watch" "localhost" "--ts" "../../web/src/lib/deployments.ts"
+		pane name="watch and deploy 2 " command="grun"  {
+			args "--filter" "./contracts" "deploy:watch" "localhost" "--ts" "../web/src/lib/deployments.ts"
 		}
-		pane name="watch and build typescript" command="pnpm"  {
-			args "--filter" "./onchain/evm" "typescript:watch"
+		pane name="watch and build typescript" command="grun"  {
+			args "--filter" "./contracts" "typescript:watch"
 		}
 	}
 }
