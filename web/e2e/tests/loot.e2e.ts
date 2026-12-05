@@ -78,7 +78,7 @@ const inCentre = (c: Cell) => c.x >= -8 && c.x <= 7 && c.y >= -8 && c.y <= 7;
  * The cells a body can lie on: in the centre zone (the only one bomber-world
  * lets an avatar enter, see its `world/spawn.ts`), on floor, not the exit, and
  * near enough to it that one turn walks from there and out. Each with the walk.
- * Farthest from the origin first, which is where the other suites enter.
+ * Farthest from the origin first: the other suites enter around the origin.
  */
 function bodyCells(numMoves: number): {body: Cell; toTheExit: Cell[]}[] {
 	// breadth first from the exit: `towards` is the next step on the way to it
