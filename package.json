@@ -5,7 +5,7 @@
 	"type": "module",
 	"license": "MIT",
 	"lan": {
-		"pnpmDepsHash": "sha256-C1BxdjAcn1HxSEZuuoaZ6pi2sqvhrqcRHPkSEYF6HCc=",
+		"pnpmDepsHash": "sha256-0QZdCqSLtYpvvVTfnSK69SKhQ0A1djYfYMN8XQG5RHQ=",
 		"preBuild": "(cd contracts && pnpm generate_areas)",
 		"name": "reveal-or-die"
 	},
