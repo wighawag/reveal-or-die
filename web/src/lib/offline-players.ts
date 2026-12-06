@@ -566,10 +566,10 @@ export function createOfflinePlayers(params: {
 		// ONE REVEAL, NOT A CHUNKING LOOP, and that is a fact about this game's
 		// contracts rather than an omission. `reveal` here takes one array and
 		// resolves all of it; there is no `furtherActions` anywhere, so the
-		// commitment is a hash rather than the head of a chain. `AGENTS.md` calls
-		// that a schedule rather than drift, and what a game must never do is
-		// chain the commitment in its contracts and leave its client sending the
-		// whole turn - or, as it would be here, the reverse. The two halves agree
+		// commitment is a hash rather than the head of a chain. What a game must
+		// never do (`AGENTS.md`, "The words") is chain the commitment in its
+		// contracts and leave its client sending the whole turn, or, as it would
+		// be here, the reverse. The two halves agree
 		// today and this line is one of the two.
 		for (const actions of candidateTurns(player, cycleNumber, avatar)) {
 			if (
