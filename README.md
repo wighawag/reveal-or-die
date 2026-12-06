@@ -84,7 +84,7 @@ cd reveal-or-die
 pnpm install
 ```
 
-Installing also generates `web/src/lib/deployments.ts` from the deployment records committed to this repo, so that `pnpm web:check` and the web unit tests work before you have deployed anything. A repo with no committed records gets it from a throwaway deploy instead, onto a chain that exists only for the length of the install (`contracts/scripts/deploy-ephemeral.ts`): the app type-checks against the real ABIs and deploy parameters, and its addresses are on no chain. That file is gitignored (it names a chain and its addresses, so it belongs to whoever deployed rather than to the repo), and deploying overwrites it: an export for your own chain always wins, and nothing regenerates it while it exists. See `scripts/ensure-deployments.mjs`.
+Installing also generates `web/src/lib/deployments.ts`, so that `pnpm web:check` and the web unit tests work before you have deployed anything. This repo commits no deployment records, so that file comes from a throwaway deploy onto a chain that exists only for the length of the install (`contracts/scripts/deploy-ephemeral.ts`): the app type-checks against the real ABIs and deploy parameters, and its addresses are on no chain. That file is gitignored (it names a chain and its addresses, so it belongs to whoever deployed rather than to the repo), and deploying overwrites it: an export for your own chain always wins, and nothing regenerates it while it exists. See `scripts/ensure-deployments.mjs`.
 
 ### Development
 
@@ -103,6 +103,7 @@ pnpm contracts:compile:watch     # compile, again on every change
 pnpm contracts:deploy:watch localhost --ts ../web/src/lib/deployments.ts   # deploy, again on every change
 pnpm contracts:build:watch       # the contracts package's TypeScript, which the app imports
 pnpm web:dev                     # the web application
+pnpm web:check:watch             # the type checker, again on every change
 ```
 
 [`dev/README.md`](dev/README.md) says more about the dev stack: the ports and how to move them, several checkouts side by side with `pnpm localup start`, and what to do when a browser wallet signs with a stale nonce after the local chain restarted.
