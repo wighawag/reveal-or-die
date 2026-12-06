@@ -33,8 +33,9 @@ import {
  * and 374,049 against declared figures of 125,000 and 425,000), in client
  * files whose text does not differ, which is exactly why the deploy declares
  * them. A limit below what a reveal needs is a missed reveal, and on this
- * branch that costs the avatar rather than a bond (ADR-0002). The token
- * address the base reads is unused here.
+ * branch that costs the avatar rather than a bond (ADR-0002,
+ * template-commit-reveal `work`). The token address the base reads is unused
+ * here.
  */
 export type PlacementConfig = CommitRevealConfig & {
 	/**
