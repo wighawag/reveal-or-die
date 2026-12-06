@@ -10,8 +10,9 @@
 #
 # Listing the path here does not change what git does - the conflict still
 # happens - but it makes the answer a lookup instead of an excavation, and
-# `scripts/apply-omissions.sh` turns the resolution into one command.
-# `web/test/offshoot-omissions.test.ts` fails if any listed path comes back, so
+# `pnpm exec offshoot tree apply-omissions` turns the resolution into one
+# command.
+# `offshoot tree check omissions` fails if any listed path comes back, so
 # a cascade that silently reintroduces one cannot be committed quietly.
 #
 # FORMAT. One path per line, relative to the repo root. `#` starts a comment.
@@ -22,38 +23,31 @@
 # but name one only when the whole directory is what you replaced, because the
 # entry also asserts that nothing under it exists.
 #
-# AND IT IS CHECKED NOW, which is the only reason to trust it. Three guards, all
-# pointing different ways:
+# AND IT IS CHECKED NOW, which is the only reason to trust it, by offshoot's
+# `offshoot tree` (configured in `offshoot.config.json`, run by
+# `web/test/offshoot-tree.test.ts`):
 #
-#   web/test/offshoot-omissions.test.ts   every LISTED path is still absent
-#   scripts/check-omissions.mjs           every ABSENT path is listed (needs the stem)
-#   scripts/apply-omissions.sh            re-drop them all, and run both checks
+#   offshoot tree check omissions     every LISTED path is absent, and every
+#                                     path dropped from the stem is listed
+#   offshoot tree apply-omissions     re-drop them all, then run the checks
+#                                     against the stem being merged
 #
 # ENTRIES ARE STEM-RELATIVE, which is the one thing to understand before editing.
 # What belongs here is what THIS repo drops from ITS stem, `template-commit-reveal`
 # `with/all`. Upstream's list names paths IT drops from jolly-roger (a greetings
 # demo, a context file, some suites) and those are already absent from `with/all`,
 # so they are not in our stem, cannot be omissions here, and are deliberately not
-# copied down. `scripts/check-omissions.mjs` is what makes that unarguable: it only
+# copied down. `offshoot tree check omissions` is what makes that unarguable: it only
 # ever reports a path that is present in the stem and absent here.
 #
 # ---------------------------------------------------------------------------
-# THE MACHINERY LIVES AT `template-svelte`, THE ROOT OF THIS TREE, and cascades
-# down from there, so a change to it belongs there and not here. It was written
-# twice before that, once on each branch of the tree, and the two copies had
-# diverged into two variants of `check-omissions.mjs` within the week -
-# identical in behaviour, nineteen lines apart in what they claimed. An ancestor
-# is the distribution point for shared machinery even when it has nothing of its
-# own to guard.
-#
-# `scripts/apply-omissions.sh` IS THE ONE EXCEPTION, AND IT BELONGS TO THIS
-# BRANCH OF THE TREE: `template-commit-reveal` and `reveal-or-die` carry a
-# version that also runs `scripts/check-dangling-imports.mjs` and gates "now
-# commit the merge" behind it, because two cascades out of that template broke
-# `reveal-or-die` through hunks that merged CLEANLY. That difference conflicts
-# with the root's copy on every cascade that touches the file, for ever, and the
-# resolution is always to keep BOTH halves. The script says so at the top of
-# itself, on both sides.
+# THE MACHINERY IS OFFSHOOT'S (`offshoot tree`), configured by the same
+# `offshoot.config.json` at every node, so a change to it is a release of
+# offshoot. This branch of the tree used to carry its own version of the
+# omissions script, one that also ran a dangling-import check, because two
+# cascades out of `template-commit-reveal` broke `reveal-or-die` through hunks
+# that merged CLEANLY; that check is `offshoot tree check imports` now, run at
+# every node and by `offshoot tree apply-omissions` during a merge.
 #
 # THIS LINE USED TO SAY "this template omits nothing - it is where the files come
 # from", AND IN THIS REPO IT WAS FALSE TWICE OVER: this is a GAME, not a template,
@@ -143,7 +137,7 @@ web/test/lib/placement
 # LISTED AS THE WHOLE DIRECTORY, not just `advance.test.ts`, because it is the
 # fourth of its kind and there will be a fifth. It used to be the single path
 # while this paragraph claimed the class - prose and data disagreeing, so the
-# other ten files in there were unlisted and `check-omissions.mjs` reported every
+# other ten files in there were unlisted and `offshoot tree check omissions` reported every
 # one of them. The entry is the directory now. `web/src/lib/placement/` is the template's
 # game and this repo's is `web/src/lib/world/`; every test the template writes
 # under `web/test/lib/placement/` is therefore a test of code that does not
@@ -151,8 +145,8 @@ web/test/lib/placement
 # conflict it against. Add the next one here rather than working out afresh
 # whether it belongs.
 #
-# `node scripts/check-dangling-imports.mjs` is what finds them, and it is
-# already wired into scripts/apply-omissions.sh, so resolving a cascade the
+# `offshoot tree check imports` is what finds them, and it is
+# run by `offshoot tree apply-omissions`, so resolving a cascade the
 # documented way reports them before the commit rather than after the build.
 
 # ===========================================================================
@@ -174,7 +168,7 @@ web/test/lib/placement
 # without a single conflict here, and so the next file it adds under it is covered
 # in advance rather than arriving as a clean ADD nobody notices. That is not
 # hypothetical: five such files arrived here in one 2026-09-23 cascade carrying
-# nine imports of `#lib/placement`, all clean, and `check-dangling-imports.mjs`
+# nine imports of `#lib/placement`, all clean, and `offshoot tree check imports`
 # was written because of it.
 web/src/lib/placement
 
