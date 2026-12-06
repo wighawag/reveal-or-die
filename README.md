@@ -25,7 +25,7 @@ This monorepo contains two main components:
 - **UI**: TailwindCSS with custom game controls
 - **Features**: Real-time game visualization, wallet integration, tutorial system
 
-### ⛓️ Smart Contracts (`/onchain/evm`)
+### ⛓️ Smart Contracts (`/contracts`)
 
 - **Framework**: Hardhat v3 with TypeScript
 - **Language**: Solidity ^0.8.0
@@ -57,47 +57,61 @@ The game runs entirely in the browser without requiring any centralized servers 
 
 ### Prerequisites
 
-- **Node.js** (v24 or higher)
-- **pnpm** package manager
-- **Zellij** (recommended for development workflow)
+- [Node.js](https://nodejs.org/) 24 or later.
+- [pnpm](https://pnpm.io/) 11. The exact version is `packageManager` in `package.json`; `corepack enable` (corepack ships with Node 24) makes `pnpm` that version in this folder.
+- Optional: [Zellij](https://zellij.dev/), for `pnpm start`.
+- Optional: [anvil](https://getfoundry.sh) 1.10 or later, only for a local chain that survives a restart (`pnpm localup start --persistent`, see [`dev/README.md`](dev/README.md)).
 
 ### Installation
 
-You can use this repository in two ways:
+There are two ways in, for two purposes.
 
-#### Option 1: Use as GitHub Template
-
-1. Click the **"Use this template"** button on the GitHub repository page
-2. Give your new repository a name and description
-3. Clone your new repository:
+#### A game of your own, started from this one
 
 ```bash
-git clone <your-new-repository-url>
-cd <your-project-name>
+npm create offshoot@latest wighawag/reveal-or-die <your-app>
+cd <your-app>
+pnpm install
+```
+
+[offshoot](https://github.com/wighawag/offshoot) copies this repository into a new one of your own, with its name replaced by yours, and `npx offshoot update` later merges this repository's improvements into it ([`TEMPLATE-TREE.md`](TEMPLATE-TREE.md), "Taking the template's improvements"). GitHub's "Use this template" button is not the way in: it makes a repository with no link back to this one, which can never take an update.
+
+#### This game itself
+
+```bash
+git clone https://github.com/wighawag/reveal-or-die.git
+cd reveal-or-die
 pnpm install
 ```
 
 Installing also generates `web/src/lib/deployments.ts` from the deployment records committed to this repo, so that `pnpm web:check` and the web unit tests work before you have deployed anything. A repo with no committed records gets it from a throwaway deploy instead, onto a chain that exists only for the length of the install (`contracts/scripts/deploy-ephemeral.ts`): the app type-checks against the real ABIs and deploy parameters, and its addresses are on no chain. That file is gitignored (it names a chain and its addresses, so it belongs to whoever deployed rather than to the repo), and deploying overwrites it: an export for your own chain always wins, and nothing regenerates it while it exists. See `scripts/ensure-deployments.mjs`.
 
-#### Option 2: Clone Directly
-
-```bash
-# Clone and setup
-git clone <repository-url>
-cd reveal-or-die
-pnpm install
-```
-
 ### Development
 
 ```bash
-# Start full development environment (requires Zellij)
+# Start the full development environment (requires Zellij)
 pnpm start
-
-# Or start components individually
-pnpm web:dev          # Start web application
-pnpm onchain:dev      # Start smart contract development
 ```
+
+That opens a local chain, compiles and deploys the contracts again on every change, and serves the app at <http://localhost:5173>; `pnpm stop` closes it. Without Zellij, run by hand, each in its own terminal, the scripts its panes run (`dev/zellij.kdl` lists them):
+
+```bash
+pnpm contracts:node:local        # a local chain
+pnpm contracts:node:purgatory    # the endpoint the app and the deploy use, in front of it
+pnpm contracts:faucet            # the dev faucet
+pnpm contracts:compile:watch     # compile, again on every change
+pnpm contracts:deploy:watch localhost --ts ../web/src/lib/deployments.ts   # deploy, again on every change
+pnpm contracts:build:watch       # the contracts package's TypeScript, which the app imports
+pnpm web:dev                     # the web application
+```
+
+[`dev/README.md`](dev/README.md) says more about the dev stack: the ports and how to move them, several checkouts side by side with `pnpm localup start`, and what to do when a browser wallet signs with a stale nonce after the local chain restarted.
+
+### Checking, and updating from the template
+
+`pnpm verify` is what a green tree means (the type check, the web unit tests, the contracts' types and tests), and `.github/workflows/test.yml` runs it with `pnpm format:check` on every push and pull request. In a fresh clone, run `node scripts/fetch-stems.mjs` once before it: one of its tests compares this repository with the template it grows from, and fails until that has been fetched.
+
+This game is built on [template-commit-reveal](https://github.com/wighawag/template-commit-reveal), its `with/all` branch, and merges that template's improvements with git: [`TEMPLATE-TREE-NODE.md`](TEMPLATE-TREE-NODE.md) says how, and [`TEMPLATE-TREE.md`](TEMPLATE-TREE.md) which templates there are and what a project inherits from them. The layers it inherits are described where they are kept: the pixi renderer in [`README.pixi-js.md`](https://github.com/wighawag/template-commit-reveal/blob/with/pixi-js/README.pixi-js.md), the token identity in [`README.nft-identity.md`](https://github.com/wighawag/template-commit-reveal/blob/with/nft-identity/README.nft-identity.md) and the two together in [`README.all.md`](https://github.com/wighawag/template-commit-reveal/blob/with/all/README.all.md), on those branches of template-commit-reveal; the chain in the tab and the local signer in jolly-roger's [`README.embedded-chain.md`](https://github.com/wighawag/jolly-roger/blob/with/embedded-chain/README.embedded-chain.md) and [`README.integration.md`](https://github.com/wighawag/jolly-roger/blob/integration/README.integration.md).
 
 ### Building
 
@@ -107,7 +121,7 @@ pnpm build
 
 # Build specific components
 pnpm web:build        # Build web application
-pnpm onchain:build    # Compile and export contracts
+pnpm contracts:build  # Compile, type-check and export contracts
 ```
 
 ## 🎯 Game Mechanics
@@ -145,22 +159,26 @@ This mechanism ensures:
 
 ```
 reveal-or-die/
-├── web/                    # Web application
+├── web/                        # Web application
 │   ├── src/
 │   │   ├── lib/
-│   │   │   ├── onchain/   # Blockchain interactions
-│   │   │   ├── render/    # Graphics and rendering
-│   │   │   ├── ui/        # User interface components
+│   │   │   ├── world/          # This game: its state, its turn, its rules on the client
+│   │   │   │   ├── render/     # Graphics and rendering
+│   │   │   │   └── ui/         # The game's interface (HUD, tutorial, loot)
+│   │   │   ├── game/           # The commit-reveal framework, from the template
+│   │   │   ├── core/           # Building blocks that do not know this app
 │   │   │   └── ...
-│   │   └── routes/        # SvelteKit routes
-├── onchain/evm/           # Smart contracts
+│   │   └── routes/             # SvelteKit routes
+├── contracts/                  # Smart contracts
 │   ├── src/
-│   │   ├── game/         # Game logic contracts
-│   │   ├── avatars/      # Avatar management
-│   │   └── utils/        # Utility contracts
-│   ├── deploy/           # Deployment scripts
-│   └── deployments/      # Network deployments
-└── dev/                 # Development configuration
+│   │   ├── game/               # Game logic contracts
+│   │   ├── avatars/            # Avatar management
+│   │   ├── commit-reveal/      # The commit-reveal base, from the template
+│   │   └── utils/              # Utility contracts
+│   ├── data/                   # The areas of the world, drawn as text
+│   ├── deploy/                 # Deployment scripts
+│   └── deployments/            # Network deployments, once there are any
+└── dev/                        # The development stack (see dev/README.md)
 ```
 
 ### Key Technologies
@@ -175,17 +193,18 @@ reveal-or-die/
 
 ```bash
 # Development
-pnpm web:dev              # Start web dev server
-pnpm onchain:compile      # Compile contracts
-pnpm test                 # Run contract tests
+pnpm web:dev                        # Start web dev server
+pnpm contracts:compile              # Compile contracts
+pnpm test                           # Run contract tests
+pnpm verify                         # Everything a green tree means
 
 # Deployment
-pnpm onchain:deploy       # Deploy to specified network
-pnpm onchain:verify       # Verify contracts on explorer
+pnpm contracts:deploy <network>     # Deploy to the network named
+pnpm contracts:verify <network>     # Verify contracts on its explorer
 
 # Utility
-pnpm format              # Format code
-pnpm format:check        # Check code formatting
+pnpm format                         # Format code
+pnpm format:check                   # Check code formatting
 ```
 
 ## On a LAN box, with no internet
@@ -237,10 +256,10 @@ The smart contracts are well-documented and follow modern Solidity patterns:
 
 This template is designed to be easily customized:
 
-1. **Game Logic**: Modify contract functions in `/onchain/evm/src/game/`
-2. **Graphics**: Update rendering components in `/web/src/lib/render/`
-3. **UI/UX**: Customize components in `/web/src/lib/ui/`
-4. **World Design**: Define zones and areas in contract data
+1. **Game Logic**: Modify contract functions in `contracts/src/game/`
+2. **Graphics**: Update rendering components in `web/src/lib/world/render/`
+3. **UI/UX**: Customize components in `web/src/lib/world/ui/`
+4. **World Design**: Define zones and areas in `contracts/data/`
 
 ## 🤝 Contributing
 
