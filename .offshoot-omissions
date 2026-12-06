@@ -222,9 +222,10 @@ contracts/deploy/020_deploy_stake_sale.ts
 # policy is covered here by `contracts/test/js/ManualCycle.test.ts`, and entry and
 # custody by `Avatars.test.ts` and `Game.test.ts`. THE GAS BUDGET IS NOT COVERED
 # HERE, and that is a real gap rather than a replacement: `GasBudget.test.ts`
-# pins the worst-case gas of a turn against the credits multiplier, and by
-# ADR-0003's rule that figure is per-repo because it is measured against these
-# contracts. A suite of our own is owed; it is not this file's to write.
+# pins the worst-case gas of a turn against the credits multiplier, and by the
+# rule of template-commit-reveal's ADR-0003 that figure is per-repo because it
+# is measured against these contracts. A suite of our own is owed; it is not
+# this file's to write.
 contracts/test/js/CyclePolicy.test.ts
 contracts/test/js/GasBudget.test.ts
 contracts/test/js/StakeSale.test.ts
