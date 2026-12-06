@@ -291,3 +291,14 @@ contracts/src/game/internal/UsingVirtualTime.sol
 # `web/e2e/tests/tables-offline.e2e.ts` (both modes, closed by the tab). For
 # ever, as `offline-ai.e2e.ts` would be in a game with its own AI story.
 web/e2e/tests/offline-table.e2e.ts
+
+# ---------------------------------------------------------------------------
+# THE TEMPLATE'S BRANCH PAGES. A `README.<variant>.md` describes one branch of
+# the repository it is written in, and is true only there: these three name the
+# reference game's files (`web/src/lib/placement/`, its contracts and its
+# suites), which this repo replaces with its own game. They stay in
+# template-commit-reveal, on the branches they describe, and `README.md` here
+# links them ("Checking, and updating from the template").
+README.all.md
+README.pixi-js.md
+README.nft-identity.md
