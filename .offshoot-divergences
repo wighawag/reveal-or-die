@@ -32,7 +32,7 @@ README.md                                              reveal-or-die's README: t
 LICENSE                                                the game's own MIT notice (2025), not the template's
 .gitignore                                             agent scratch artifacts, and the game's own outputs
 .offshoot-omissions                                    this game's own omissions: the reference game, the suites that play it, what the game replaces
-package.json                                           the game's scripts and settings ("lan", "e2e"), and the LAN package's pnpmDepsHash for this lockfile
+package.json                                           the game's scripts and settings ("e2e")
 pnpm-lock.yaml                                         the game's own dependencies on top of the template's
 scripts/run-e2e-tests.sh                               the e2e generates the area data the worktree cannot inherit
 assets/sprites/cell.png                                the game's own cell sprite
