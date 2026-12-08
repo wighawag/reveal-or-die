@@ -1,4 +1,5 @@
 import {test, expect, describe} from '../fixtures/test';
+import {keptSignInOrigins} from '../fixtures/account-data';
 import {
 	actionsPerReveal,
 	authoriseToPlay,
@@ -410,9 +411,11 @@ describe('A missed reveal', () => {
 		await fundWallets();
 
 		// --- commit, then walk away before the reveal ----------------------
+		// The sign-in kept, as the fixture's own page keeps it: the reload below
+		// must find the player still signed in.
 		const first = await browser.newContext({
 			baseURL,
-			storageState: {cookies: [], origins: []},
+			storageState: {cookies: [], origins: keptSignInOrigins(baseURL)},
 		});
 		const page = await first.newPage();
 		await connectFrom(page, connectWallet);
