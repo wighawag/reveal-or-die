@@ -1,4 +1,5 @@
 import {expect, type Page} from '@playwright/test';
+import {rewriteStoredAccountData, storedAccountData} from './account-data';
 
 /**
  * Reading and driving THIS game's board, for the suites that play a submission.
@@ -369,28 +370,20 @@ export async function stepInAnyDirection(
  * `__private__` record. The submission lives there since step 8 (P8).
  */
 export async function storedSubmissionRecords(page: Page): Promise<number> {
-	return page.evaluate(() => {
-		let count = 0;
-		for (let i = 0; i < localStorage.length; i++) {
-			const key = localStorage.key(i);
-			if (!key?.startsWith('__private__')) continue;
-			try {
-				const blob = JSON.parse(localStorage.getItem(key) ?? '') as {
-					data?: {
-						submissions?: Record<string, {turn?: unknown}>;
-						committedTurns?: Record<string, unknown>;
-					};
-				};
-				count += Object.values(blob?.data?.submissions ?? {}).filter(
-					(slot) => slot?.turn,
-				).length;
-				count += Object.keys(blob?.data?.committedTurns ?? {}).length;
-			} catch {
-				// Other things share the prefix; only account data parses this way.
-			}
-		}
-		return count;
-	});
+	let count = 0;
+	for (const blob of await storedAccountData(page)) {
+		const data = blob.data as
+			| {
+					submissions?: Record<string, {turn?: unknown}>;
+					committedTurns?: Record<string, unknown>;
+			  }
+			| undefined;
+		count += Object.values(data?.submissions ?? {}).filter(
+			(slot) => slot?.turn,
+		).length;
+		count += Object.keys(data?.committedTurns ?? {}).length;
+	}
+	return count;
 }
 
 /**
@@ -398,35 +391,29 @@ export async function storedSubmissionRecords(page: Page): Promise<number> {
  * the player is, and reload: the template's `forgetSubmissionAndReload`, which
  * this game omits with the rest of the template's e2e fixtures.
  *
- * The two fields are emptied by a script that runs BEFORE the app on the
- * reload, once: emptied from the running page instead, the account data still
- * holds them in memory and its next save would write them back.
+ * The two fields are emptied with no app running: emptied from the running
+ * page instead, the account data still holds them in memory and its next save
+ * would write them back. The account data is encrypted on disk.
  */
 export async function forgetSubmissionAndReload(page: Page): Promise<void> {
-	const once = `__e2e_forget_submission_${Date.now()}`;
-	await page.addInitScript((flag) => {
-		if (sessionStorage.getItem(flag)) return;
-		sessionStorage.setItem(flag, '1');
-		for (let i = 0; i < localStorage.length; i++) {
-			const key = localStorage.key(i);
-			if (!key?.startsWith('__private__')) continue;
-			try {
-				const blob = JSON.parse(localStorage.getItem(key) ?? '') as {
-					data?: Record<string, unknown>;
-					$itemTimestamps?: Record<string, unknown>;
-				};
-				if (!blob?.data) continue;
-				blob.data.submissions = {};
-				blob.data.committedTurns = {};
-				if (blob.$itemTimestamps) {
-					blob.$itemTimestamps.submissions = {};
-					blob.$itemTimestamps.committedTurns = {};
-				}
-				localStorage.setItem(key, JSON.stringify(blob));
-			} catch {
-				// Other things share the prefix; only account data parses this way.
-			}
-		}
-	}, once);
-	await page.reload();
+	// Emptied with no app running (`rewriteStoredAccountData` steps out to a
+	// static file of the origin), and encrypted again as the app stores it.
+	await rewriteStoredAccountData(page, (envelope) => {
+		if (!envelope.data) return envelope;
+		const timestamps = envelope.$itemTimestamps as
+			Record<string, unknown> | undefined;
+		return {
+			...envelope,
+			data: {...envelope.data, submissions: {}, committedTurns: {}},
+			...(timestamps
+				? {
+						$itemTimestamps: {
+							...timestamps,
+							submissions: {},
+							committedTurns: {},
+						},
+					}
+				: {}),
+		};
+	});
 }
