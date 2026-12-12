@@ -4,7 +4,7 @@
 
 `with/pixi-js` and `with/nft-identity`, merged: the branch for a game that needs BOTH a pixi renderer and a token identity. reveal-or-die grows from it. [`TEMPLATE-TREE.md`](TEMPLATE-TREE.md) lists the variants.
 
-**It is not "the games branch", despite its name, and it does not hold every variant** (`with/fuzd` and `with/indexer` are not in it). A game takes the branch that supplies what it actually needs: one that draws with pixi and identifies a player by an account grows from `with/pixi-js` and never sees the identity axis; one that brings its own renderer grows from `main` or from `with/nft-identity`. What earns a branch is install weight rather than architecture, so a capability that is only code needs no branch at all.
+**It is not "the games branch", despite its name, and it does not hold every variant** (`with/fuzd` is not in it; the indexer is `main`'s, behind its switch, so it is here too, off). A game takes the branch that supplies what it actually needs: one that draws with pixi and identifies a player by an account grows from `with/pixi-js` and never sees the identity axis; one that brings its own renderer grows from `main` or from `with/nft-identity`. What earns a branch is install weight rather than architecture, so a capability that is only code needs no branch at all.
 
 ## It carries no code of its own
 
