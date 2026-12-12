@@ -56,7 +56,6 @@ web/.env                                               the indexer's switch is o
 
 # The framework composed around the game
 web/src/lib/index.ts                                   the table (?game=) kept on every link, so the whole app stays at it
-web/src/lib/context/AcrossPages.svelte                 the game's diagnostics started for the session, through #app-specific, with ?debug
 web/src/lib/context/core.ts                            the table's context, the local revealer, the delegation pair from the connection
 web/src/lib/context/index.ts                           a table resolved before its page is composed, the local revealer, the offline table's context
 web/src/lib/context/types.ts                           the lobby's and the submission's types in the context
