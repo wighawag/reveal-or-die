@@ -286,6 +286,9 @@ export async function deployGameWith(
 		placementCost: options.placementCost ?? 0n,
 		actionsPerReveal: options.actionsPerReveal ?? DEFAULT_ACTIONS_PER_REVEAL,
 		cyclePolicy: BigInt(options.cyclePolicy),
+		// The world's shape: the clock is this deployment's (a table's routes
+		// read the table's: `Lobby.test.ts`).
+		clockPerTable: false,
 	};
 
 	// THE BRANCH'S ROUTES, which is the whole difference. Two of them are
