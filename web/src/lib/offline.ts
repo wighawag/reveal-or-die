@@ -303,8 +303,9 @@ export const OFFLINE_DEPLOYMENT = {
 	 * everything else SPREAD FROM THE DEPLOY'S `default` (see point 2 on this
 	 * module for why the rest must not be restated). There rather than here so
 	 * that a contract test deploying under the `offline` environment deploys
-	 * exactly this (`contracts/test/js/OfflineTables.test.ts`). The tables run
-	 * the world's clock, for the world's reason (point 1).
+	 * exactly this (`contracts/test/js/OfflineTables.test.ts`). A table here is
+	 * created on the world's clock (its factory's `defaultTableClock`, from
+	 * `Table.offline`), for the world's reason (point 1).
 	 */
 	data: {
 		Game: {...config.data.Game.offline},
