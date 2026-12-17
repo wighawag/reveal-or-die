@@ -65,18 +65,22 @@ contract GameGetters is IGameGetters, UsingGameInternal {
         return _attendance(cycleNumber);
     }
 
+    /// @dev The clock is the one this address plays by: the table's at a
+    ///      table, this deployment's in the world.
     function getConfig() external view returns (Config memory config) {
+        CommitReveal.Clock memory clock = _clock();
         return
             Config({
-                startTime: START_TIME,
-                commitPhaseDuration: COMMIT_PHASE_DURATION,
-                revealPhaseDuration: REVEAL_PHASE_DURATION,
+                startTime: clock.startTime,
+                commitPhaseDuration: clock.commitPhaseDuration,
+                revealPhaseDuration: clock.revealPhaseDuration,
                 avatars: AVATARS,
                 time: TIME,
                 numMoves: MAX_MOVES,
-                cyclePolicy: CYCLE_POLICY,
+                cyclePolicy: clock.policy,
                 numMissesAllowed: NUM_MISSES_ALLOWED,
-                actionsPerReveal: ACTIONS_PER_REVEAL
+                actionsPerReveal: ACTIONS_PER_REVEAL,
+                clockPerTable: CLOCK_PER_TABLE
             });
     }
 }

@@ -63,7 +63,17 @@ async function offlineTable(
 	const Implementation = env.get<Abi>('GameTableImplementation');
 	const AvatarsSale = env.get<Abi>('AvatarsSale');
 	const Avatars = env.get<Abi>('Avatars');
-	const stake = BigInt((Factory.linkedData as {stake: string}).stake);
+	const linked = Factory.linkedData as {
+		stake: string;
+		defaultTableClock: Record<string, string | number>;
+	};
+	const stake = BigInt(linked.stake);
+	// The clock the offline world offers first, and creates its table on.
+	const clock = {
+		cyclePolicy: Number(linked.defaultTableClock.cyclePolicy),
+		commitPhaseDuration: Number(linked.defaultTableClock.commitPhaseDuration),
+		revealPhaseDuration: Number(linked.defaultTableClock.revealPhaseDuration),
+	};
 	const sale = AvatarsSale.linkedData as {
 		paymentAmount: string;
 		stakeAmount: string;
@@ -79,7 +89,7 @@ async function offlineTable(
 	const receipt = await env.execute(Factory, {
 		account: creator,
 		functionName: 'createGame',
-		args: [names.length, params.cycles ?? 2, options(mode)],
+		args: [names.length, params.cycles ?? 2, options(mode), clock],
 	});
 	const [created] = parseEventLogs({
 		abi: Factory.abi,

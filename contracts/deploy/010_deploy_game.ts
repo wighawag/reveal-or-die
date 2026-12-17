@@ -24,6 +24,10 @@ export default deployScript(
 			cyclePolicy: data.Game.cyclePolicy,
 			numMissesAllowed: data.Game.numMissesAllowed,
 			actionsPerReveal: data.Game.actionsPerReveal,
+			// THE WORLD'S CLOCK IS ITS OWN: the durations and the policy above,
+			// immutables of every route. Only a table's routes read the clock of
+			// the table they run for (`030_deploy_tables.ts`).
+			clockPerTable: false,
 		};
 
 		const routes = [

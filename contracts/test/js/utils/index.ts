@@ -67,6 +67,9 @@ export async function deployGameWith(
 		actionsPerReveal:
 			config.actionsPerReveal ??
 			(config.numMoves ?? 10n) + BigInt(ACTIONS_BESIDES_MOVES),
+		// The world's shape: the clock is this deployment's, immutables of
+		// every route (a table's routes read their table's instead).
+		clockPerTable: false,
 	};
 
 	const routes = [

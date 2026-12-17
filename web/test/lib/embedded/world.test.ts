@@ -27,7 +27,7 @@ import {
 	seatTheOfflineTable,
 	type OfflineTableCreator,
 } from '#lib/game/lobby/offline-table.js';
-import {readRoster} from '#lib/game/lobby/table.js';
+import {defaultTableClockOf, readRoster} from '#lib/game/lobby/table.js';
 import {encodeTableMode, AVATAR_MODE, ETH_MODE} from '#lib/world/table.js';
 
 // No `.svelte.` infix, so this runs in the `server` project: node, no DOM.
@@ -341,6 +341,7 @@ describe('a table in this game\u2019s offline world', () => {
 			seats: seats.length,
 			cycles: 2,
 			gameOptions: encodeTableMode(mode),
+			clock: defaultTableClockOf(gameLobby!.factory(at.records).linkedData),
 			stake: (table) =>
 				stakeForEveryoneAtTheTable({
 					env: world!.env,

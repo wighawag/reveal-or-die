@@ -9,6 +9,7 @@ import {
 import {privateKeyToAccount} from 'viem/accounts';
 import {readable} from 'svelte/store';
 import {lobby as gameLobby} from '#lib/context/index.js';
+import {defaultTableClockOf} from '#lib/game/lobby/table.js';
 import type {DeploymentsStore} from '#lib/deployments-store.js';
 import {encodeTableMode, ETH_MODE} from '#lib/world/table.js';
 import {createEmbeddedWorld, type EmbeddedWorld} from '#lib/embedded/index.js';
@@ -561,10 +562,14 @@ describe('the played seats at a table', () => {
 	async function tableOver(w: EmbeddedWorld, seats: number, cycles: number) {
 		const env = w.env as unknown as Env;
 		const records = w.deployments.get();
+		// The clock the factory offers first: Manual, as the offline world's.
+		const clock = defaultTableClockOf(
+			gameLobby!.factory(records).linkedData,
+		);
 		const receipt = (await env.execute(env.get('GameTableFactory'), {
 			account: env.namedAccounts.deployer,
 			functionName: 'createGame',
-			args: [seats, cycles, encodeTableMode(ETH_MODE)],
+			args: [seats, cycles, encodeTableMode(ETH_MODE), clock],
 		})) as {logs: never; blockNumber: bigint};
 		const [created] = parseEventLogs({
 			abi: env.get('GameTableFactory').abi,
@@ -574,6 +579,7 @@ describe('the played seats at a table', () => {
 		const atTable = gameLobby!.deploymentsAt(records, {
 			address: created.args.game,
 			openedAtBlock: Number(receipt.blockNumber),
+			clock,
 		});
 		const deployments = {
 			...readable(atTable),

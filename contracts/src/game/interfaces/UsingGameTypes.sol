@@ -95,6 +95,10 @@ interface UsingGameTypes is UsingCommitRevealTypes {
         ///  dropped. Recorded in `linkedData`, where the client reads it to
         ///  refuse such a turn before committing it.
         uint256 actionsPerReveal;
+        /// @notice whether the clock is the TABLE'S (a lobby implementation's
+        ///         routes) rather than this contract's (the world's): see
+        ///         {UsingCommitRevealTypes-CommitRevealConfig}
+        bool clockPerTable;
     }
 
     // ------------------------------------------------------------------------

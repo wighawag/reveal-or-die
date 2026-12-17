@@ -125,12 +125,23 @@ describe("a table's record", () => {
 		},
 	} as unknown as TypedDeployments;
 
-	it("is the world's, with the game at the table, its routes and config, from its own block", () => {
-		const table = {address: '0x1234' as `0x${string}`, openedAtBlock: 99};
+	it("is the world's, with the game at the table, its routes and config, from its own block, on its own clock", () => {
+		const table = {
+			address: '0x1234' as `0x${string}`,
+			openedAtBlock: 99,
+			clock: {cyclePolicy: 2, commitPhaseDuration: 60, revealPhaseDuration: 20},
+		};
 		const records = revealOrDieLobby.deploymentsAt(deployments, table) as any;
 		expect(records.contracts.Game.address).toBe('0x1234');
 		expect(records.contracts.Game.startBlock).toBe(99);
-		expect(records.contracts.Game.linkedData).toEqual({stake: '100'});
+		// the factory's rules, the table's own clock (anchored at its start)
+		expect(records.contracts.Game.linkedData).toEqual({
+			stake: '100',
+			startTime: 0,
+			cyclePolicy: 2,
+			commitPhaseDuration: 60,
+			revealPhaseDuration: 20,
+		});
 		expect(isTableGame(records.contracts.Game)).toBe(true);
 		expect(isTableGame((deployments as any).contracts.Game)).toBe(false);
 		// everything else is the world's

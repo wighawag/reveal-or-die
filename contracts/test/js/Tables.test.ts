@@ -2,7 +2,7 @@ import {expect} from 'earl';
 import {describe, it} from 'node:test'; // using node:test as hardhat v3 do not support vitest
 import {network} from 'hardhat';
 import {parseEventLogs, zeroAddress, type Abi} from 'viem';
-import {setupFixtures} from './utils/index.js';
+import {setupFixtures, CYCLE_POLICY} from './utils/index.js';
 import {commitmentHash, ActionType, type Action} from '../../js/commitment.js';
 import {avatarIDFor, purchaseArgs} from '../../js/avatar-id.js';
 
@@ -32,10 +32,13 @@ const {deployAll} = setupFixtures(provider);
  * 566,368 behind @rocketh/router 0.21's default `Router` (solidity-proxy 0.6,
  * its routes read from a data contract; solidity-proxy 0.6's `Router10X60`,
  * built for london, gives 565,313).
+ * 566,454 since the base reads its clock through a virtual `_clock()`
+ * (template-commit-reveal's per-table clock, +86 to the world, which keeps its
+ * immutables).
  * THIS REPO'S NUMBER: a descendant whose world differs (bomber-world's bombs)
  * pins its own here.
  */
-const WORLD_REVEAL_GAS_BEFORE_TABLES = 566_368n;
+const WORLD_REVEAL_GAS_BEFORE_TABLES = 566_454n;
 
 const AVATAR_MODE = 0;
 const ETH_MODE = 1;
@@ -79,6 +82,13 @@ type Cycle = {
 const options = (mode: number) =>
 	`0x${mode.toString(16).padStart(64, '0')}` as `0x${string}`;
 
+/** A table's clock, as `CommitRevealGameFactory.createGame` takes it. */
+type TableClock = {
+	cyclePolicy: number;
+	commitPhaseDuration: number;
+	revealPhaseDuration: number;
+};
+
 /**
  * A table of named seats, each an account of its own, the first its creator,
  * every seat taken (not started unless `start` is left true).
@@ -91,6 +101,8 @@ async function table(
 		seats?: number;
 		start?: boolean;
 		raw?: `0x${string}`;
+		/** The table's clock: the factory's default when omitted. */
+		clock?: TableClock;
 	} = {},
 ) {
 	const fixture = await networkHelpers.loadFixture(deployAll);
@@ -100,6 +112,12 @@ async function table(
 	const linked = Factory.linkedData as {
 		stake: string;
 		numMissesAllowed: string;
+		defaultTableClock: Record<keyof TableClock, string | number>;
+	};
+	const clock: TableClock = params.clock ?? {
+		cyclePolicy: Number(linked.defaultTableClock.cyclePolicy),
+		commitPhaseDuration: Number(linked.defaultTableClock.commitPhaseDuration),
+		revealPhaseDuration: Number(linked.defaultTableClock.revealPhaseDuration),
 	};
 	const stake = BigInt(linked.stake);
 	const sale = AvatarsSale.linkedData as {
@@ -120,6 +138,7 @@ async function table(
 			params.seats ?? Math.max(2, names.length),
 			params.cycles ?? 100,
 			params.raw ?? options(mode),
+			clock,
 		],
 	});
 	const [created] = parseEventLogs({
@@ -313,7 +332,10 @@ async function table(
 	const w = {
 		...fixture,
 		Factory,
+		Implementation,
 		Table,
+		accountsOf: accounts,
+		secrets,
 		stake,
 		price,
 		accounts,
@@ -716,6 +738,115 @@ describe('the leftovers and the payouts', () => {
 			}
 			expect(await w.balance(w.Table.address)).toEqual(0n);
 		}
+	});
+});
+
+/**
+ * A CLOCK PER TABLE (the base's `clockPerTable`): every route of the table
+ * implementation reads the clock its creator chose off the table's clone, so
+ * ONE implementation and ONE factory make a Manual table and timed ones.
+ */
+describe('a clock per table', () => {
+	it('plays a Manual table and a timed one from ONE implementation, each on its own clock', async () => {
+		const manualClock: TableClock = {
+			cyclePolicy: CYCLE_POLICY.Manual,
+			commitPhaseDuration: 0,
+			revealPhaseDuration: 0,
+		};
+		const timedClock: TableClock = {
+			cyclePolicy: CYCLE_POLICY.Timed,
+			commitPhaseDuration: 120,
+			revealPhaseDuration: 40,
+		};
+		// Each table on a chain of its own (`table` loads the fixture afresh),
+		// from the same deployment: the one implementation and factory.
+		const timed = await table(AVATAR_MODE, ['a', 'b'], {clock: timedClock});
+		const config = async (w: typeof timed) =>
+			(await w.env.read(w.Table, {functionName: 'getConfig'})) as {
+				cyclePolicy: number;
+				commitPhaseDuration: bigint;
+				revealPhaseDuration: bigint;
+				clockPerTable: boolean;
+			};
+		expect(await config(timed)).toEqual(
+			expect.subset({
+				cyclePolicy: CYCLE_POLICY.Timed,
+				commitPhaseDuration: 120n,
+				revealPhaseDuration: 40n,
+				clockPerTable: true,
+			}),
+		);
+
+		// The timed table: phases of its own length, and a cycle played on them.
+		const t = await timed.read.cycle();
+		expect(t.phaseEnd - t.phaseStart).toEqual(120n);
+		await timed.cycle({a: [enter(0n, 1n)], b: [enter(0n, 2n)]});
+		expect((await timed.read.cycle()).cycleNumber).toEqual(t.cycleNumber + 1n);
+		expect((await timed.read.avatar('a')).position).toEqual(pos(0n, 1n));
+		const timedImplementation = timed.Implementation.address;
+
+		const manual = await table(AVATAR_MODE, ['a', 'b'], {clock: manualClock});
+		expect(manual.Implementation.address).toEqual(timedImplementation);
+		expect(await config(manual)).toEqual(
+			expect.subset({
+				cyclePolicy: CYCLE_POLICY.Manual,
+				commitPhaseDuration: 0n,
+				revealPhaseDuration: 0n,
+				clockPerTable: true,
+			}),
+		);
+
+		// The Manual table: no clock, every phase closed by its seats.
+		const m = await manual.read.cycle();
+		expect(m).toEqual(
+			expect.subset({commiting: true, phaseStart: 0n, phaseEnd: 0n}),
+		);
+		const turns: Record<Who, Action[]> = {
+			a: [enter(0n, 1n)],
+			b: [enter(0n, 2n)],
+		};
+		for (const name of ['a', 'b']) {
+			await manual.env.execute(manual.Table, {
+				account: manual.accountsOf[name],
+				functionName: 'commit',
+				args: [
+					manual.id(name),
+					commitmentHash(manual.secrets[name], turns[name]),
+					zeroAddress,
+				],
+			});
+		}
+		const advance = () =>
+			manual.env.execute(manual.Table, {
+				account: manual.creator,
+				functionName: 'moveToNextPhase',
+			});
+		await advance();
+		expect((await manual.read.cycle()).commiting).toEqual(false);
+		for (const name of ['a', 'b']) {
+			await manual.env.execute(manual.Table, {
+				account: manual.accountsOf[name],
+				functionName: 'reveal',
+				args: [manual.id(name), turns[name], manual.secrets[name], zeroAddress],
+			});
+		}
+		await advance();
+		const next = await manual.read.cycle();
+		expect(next.cycleNumber).toEqual(m.cycleNumber + 1n);
+		expect(next.commiting).toEqual(true);
+		expect((await manual.read.avatar('b')).position).toEqual(pos(0n, 2n));
+	});
+
+	it('refuses a table whose clock no game can play', async () => {
+		await expect(
+			table(AVATAR_MODE, ['a', 'b'], {
+				clock: {
+					cyclePolicy: CYCLE_POLICY.Timed,
+					commitPhaseDuration: 30,
+					revealPhaseDuration: 0,
+				},
+			}),
+		).toBeRejectedWith(/InvalidCycleConfiguration/);
 	});
 });
 

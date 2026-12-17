@@ -27,7 +27,11 @@ import {derived, get, writable, type Readable} from 'svelte/store';
 import type {Abi} from 'viem';
 import type {TypedDeployments} from '#lib/deployments-store.js';
 import type {CoreServices} from '#lib/context/core.js';
-import type {TableLobby, TableOptions} from '#lib/game/lobby/table.js';
+import {
+	tableLinkedData,
+	type TableLobby,
+	type TableOptions,
+} from '#lib/game/lobby/table.js';
 import {sendMove} from '#lib/game/core/commit-reveal/send.js';
 
 // ---------------------------------------------------------------------------
@@ -88,7 +92,8 @@ export const tableOptions: TableOptions = {
  * THIS GAME'S TABLES (`#lib/game/lobby/table.js`'s `TableLobby`): a table is the
  * world's record with the game at the table's address, the ABI of
  * `GameTableImplementation`, the config `030_deploy_tables.ts` records on the
- * factory, and the block the table was opened in.
+ * factory with the table's own clock, read off its clone (`tableLinkedData`),
+ * and the block the table was opened in.
  */
 export const revealOrDieLobby: TableLobby = {
 	factory: (deployments) => deployments.contracts.GameTableFactory,
@@ -104,7 +109,10 @@ export const revealOrDieLobby: TableLobby = {
 					...contracts.GameTableImplementation,
 					address: table.address,
 					startBlock: table.openedAtBlock,
-					linkedData: contracts.GameTableFactory.linkedData,
+					linkedData: tableLinkedData(
+						contracts.GameTableFactory.linkedData,
+						table,
+					),
 				},
 			},
 		} as unknown as TypedDeployments;

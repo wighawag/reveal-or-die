@@ -15,14 +15,20 @@ import {zeroAddress} from 'viem';
  * table. The world deploys none of the table's routes and has no lobby route,
  * so nothing can open a roster on it.
  *
- * Every table plays by the implementation's immutables, so its config (below)
- * is the factory's linked data, where a client finds it (`world/table.ts`).
+ * Every table plays by the implementation's immutables but one: THE CLOCK IS
+ * EACH TABLE'S, chosen by its creator and carried by its clone
+ * (`clockPerTable`, see the base's `UsingCommitReveal`), so these routes have
+ * none of their own and ONE implementation and ONE factory serve a Manual
+ * table offline and a timed one online, of any speed. The rest of the config
+ * (below) is the factory's linked data, where a client finds it
+ * (`world/table.ts`), with `data.Table`'s clock only as what a client offers a
+ * creator first (`defaultTableClock`), so it changes no address.
  *
  * Named 030_deploy_TABLES because `.offshoot-omissions` deletes the template's
  * `030_deploy_lobby.ts` by path on every cascade.
  *
  * The offline world imports its scripts one by one (`web/src/lib/offline.ts`)
- * and this one among them: a table offline runs the world's clock, the
+ * and this one among them: a table offline is offered the world's clock, the
  * Manual cycle with both durations zero, from `data.Table`'s `offline` entry
  * (stratagems' plan, step OT3, OT3-1).
  */
@@ -32,16 +38,27 @@ export default deployScript(
 
 		const Avatars = get<Abi_Avatars>('Avatars');
 
+		// No clock of its own: every clock field zero (the contract refuses
+		// anything else with `clockPerTable`).
 		const config = {
 			startTime: 0n,
-			commitPhaseDuration: data.Table.commitPhaseDuration,
-			revealPhaseDuration: data.Table.revealPhaseDuration,
+			commitPhaseDuration: 0n,
+			revealPhaseDuration: 0n,
 			time: zeroAddress,
 			avatars: Avatars.address,
 			numMoves: data.Table.numMoves,
-			cyclePolicy: data.Table.cyclePolicy,
+			cyclePolicy: 0,
 			numMissesAllowed: data.Table.numMissesAllowed,
 			actionsPerReveal: data.Table.actionsPerReveal,
+			clockPerTable: true,
+		};
+
+		// What a client offers a creator first, as `TableClock` takes it: this
+		// environment's choice (Manual offline, timed online), never a rule.
+		const defaultTableClock = {
+			cyclePolicy: data.Table.cyclePolicy,
+			commitPhaseDuration: data.Table.commitPhaseDuration,
+			revealPhaseDuration: data.Table.revealPhaseDuration,
 		};
 		const stake = data.Table.stake;
 		const args = [config, stake] as const;
@@ -60,7 +77,8 @@ export default deployScript(
 				// code lands at the address the world's has.
 				{name: 'Delegation', artifact: artifacts.GameDelegation, args: []},
 				// the base's own lobby route, the same for every game: it takes only
-				// the cycle's half of the config
+				// the cycle's half of the config, reading the table's clock as every
+				// other route here does
 				{
 					name: 'Lobby',
 					artifact: artifacts.CommitRevealLobby,
@@ -72,6 +90,7 @@ export default deployScript(
 							time: config.time,
 							actionsPerReveal: config.actionsPerReveal,
 							cyclePolicy: config.cyclePolicy,
+							clockPerTable: config.clockPerTable,
 						},
 					],
 				},
@@ -90,9 +109,21 @@ export default deployScript(
 			},
 			{
 				// Every table's rules, where a client finds them: a table is
-				// composed at run time from its address and THIS record, as the
-				// world is from `Game`'s.
-				linkedData: {...config, stake},
+				// composed at run time from its address, its clock (read off its
+				// clone's code) and THIS record, as the world is from `Game`'s.
+				// No clock here but the one offered first: a table's own is the
+				// table's, and a reader that found one here would be wrong at
+				// every table created on another.
+				linkedData: {
+					time: config.time,
+					avatars: config.avatars,
+					numMoves: config.numMoves,
+					numMissesAllowed: config.numMissesAllowed,
+					actionsPerReveal: config.actionsPerReveal,
+					clockPerTable: config.clockPerTable,
+					defaultTableClock,
+					stake,
+				},
 				deterministic: true,
 			},
 		);

@@ -317,6 +317,11 @@ export const config = {
 		/**
 		 * TABLES (stratagems' plan, step R1b): games for a fixed set of seats,
 		 * created by anyone through `GameTableFactory` (030_deploy_tables.ts).
+		 * The stake, the moves and the misses are every table's, fixed per
+		 * deployment. The clock is NOT: each table carries its own, chosen by
+		 * its creator, and the three clock fields here are only the clock a
+		 * client offers first (`defaultTableClock` in the factory's
+		 * `linkedData`).
 		 *
 		 * The world's durations and moves, under the base's third policy (a table
 		 * of two need not wait out every phase), and ONE missed cycle allowed: the
