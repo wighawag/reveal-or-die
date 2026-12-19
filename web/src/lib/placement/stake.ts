@@ -4,9 +4,9 @@
  * `./reserve.ts` is what the stake IS; this is what it is CALLED. On this
  * branch the stake is CUSTODY of an avatar rather than a bonded reserve of
  * tokens, so every sentence here differs from `main`'s and nothing else in the
- * HUD or the play route does. That is exactly what this module exists for: see
+ * HUD or the game's page does. That is exactly what this module exists for: see
  * the note upstream for why six strings in `placement/ui/hud.ts` and
- * `routes/play/+page.svelte` would otherwise put both of those on this
+ * `ui/Play.svelte` would otherwise put both of those on this
  * branch's shared-file list forever.
  *
  * A THING RATHER THAN A QUANTITY, and it shows in `amount`. Upstream a stake
