@@ -102,7 +102,7 @@ contracts/test/js/utils/index.ts                       the harness types the dep
 
 # The web app
 web/src/lib/game/identity.ts                           the identity is the account's avatar, only the latest custody read answering
-web/src/lib/offline.ts                                 the offline world's people each play as their own avatar, hotseat on
+web/src/lib/placement/offline.ts                       the offline world's people each play as their own avatar, hotseat on
 web/src/lib/placement/acquisition.ts                   acquiring a place means owning an avatar
 web/src/lib/placement/config.ts                        the avatar sale's configuration
 web/src/lib/placement/context.ts                       the reference game composed with the avatar identity
