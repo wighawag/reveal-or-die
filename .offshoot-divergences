@@ -92,7 +92,6 @@ contracts/deploy/010_deploy_game.ts                    the reference game deploy
 contracts/deploy/020_deploy_stake_sale.ts              the avatar sale, named so the contracts page still opens on the Game
 contracts/deploy/030_deploy_lobby.ts                   the lobby implementation on the avatar game, a seat its custody
 contracts/rocketh/config.ts                            the avatar game's and the sale's deployments in place of main's
-contracts/test/js/CyclePolicy.test.ts                  the cycle's cases on the avatar game
 contracts/test/js/Game.test.ts                         the reference game's cases with a player as an avatar
 contracts/test/js/GasBudget.test.ts                    the gas budget measured on the avatar game
 contracts/test/js/Lobby.test.ts                        a seat is custody of an avatar, every case naming it
