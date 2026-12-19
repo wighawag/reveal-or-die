@@ -7,12 +7,12 @@
 // (their types come from the .d.ts beside each built file), and this test runs
 // them through the bundler's resolution.
 import {describe, expect, it} from 'vitest';
-import {calculateVisibleZones} from 'template-commit-reveal-contracts/js/index.js';
+import {calculateVisibleZones} from 'reveal-or-die-contracts/js/index.js';
 import {
 	bigIntIDToXY,
 	xyToBigIntID,
 	type Position,
-} from 'template-commit-reveal-contracts/js/positions.js';
+} from 'reveal-or-die-contracts/js/positions.js';
 
 describe('the contracts package exports contracts/js/* by sub-path', () => {
 	it('resolves a module and its types', () => {
