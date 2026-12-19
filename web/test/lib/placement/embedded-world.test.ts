@@ -9,6 +9,7 @@ import {
 import {
 	OFFLINE_DEPLOYMENT,
 	TABLE_STORAGE_KEY,
+	offlineIdentityOf,
 	stakeForEveryoneAtTheTable,
 	stakeForEveryoneInTheWorld,
 	stakeForOfflinePlayer,
@@ -102,7 +103,12 @@ describe('this game\u2019s offline world', () => {
 		// world lands its contracts at exactly the addresses a fresh local
 		// deploy does. What makes these records THIS world's is that the code
 		// is there, on this chain.
-		for (const name of ['Game', 'GameToken', 'StakeSale'] as const) {
+		for (const name of [
+			'Game',
+			'GameToken',
+			'GameAvatars',
+			'GameAvatarSale',
+		] as const) {
 			const code = await world.provider.request({
 				method: 'eth_getCode',
 				params: [inTab.contracts[name].address, 'latest'],
@@ -174,12 +180,13 @@ describe('this game\u2019s offline world', () => {
 		await expect(context.publicClient.getChainId()).resolves.toBe(CHAIN_ID);
 	});
 
-	it('stakes for the offline player, which is what makes them have to reveal', async () => {
-		// THE PROVISIONING SEAM, with this game's answer in it. The framework
-		// supplies the moment and the capability; what is at stake is the game's,
-		// and here it is a bonded ERC20 bought through the same rail an online
-		// purchase uses. A game that gates on custody of an NFT replaces exactly
-		// this call.
+	it('puts an avatar in the game for the offline player, which is what makes them have to reveal', async () => {
+		// THE PROVISIONING SEAM, with this branch's answer in it. What is at
+		// stake here is custody of the avatar itself: the sale mints it straight
+		// into the game contract, the account is recorded as who may play it, and
+		// a missed reveal is what takes it away. Upstream this same test asserts a
+		// bonded ERC20 and a reserve, which is the whole reason the hook exists
+		// rather than a list in the framework.
 		const player = '0x70997970C51812dc3A010C7d01b50e0d17dc79C8' as const;
 		let stakedDuringProvision = false;
 
@@ -194,32 +201,37 @@ describe('this game\u2019s offline world', () => {
 		expect(stakedDuringProvision).toBe(true);
 
 		const deployments = world.deployments.get();
-		const reserve = (await (
-			world.env as unknown as {
-				read: (deployment: unknown, args: unknown) => Promise<bigint>;
-			}
-		).read(deployments.contracts.Game, {
-			functionName: 'getReserve',
-			args: [BigInt(player)],
-		})) as bigint;
+		const read = (args: unknown) =>
+			(
+				world!.env as unknown as {
+					read: (deployment: unknown, args: unknown) => Promise<unknown>;
+				}
+			).read(deployments.contracts.Game, args);
 
-		// The sale's own `amount`, credited to the PLAYER while the DEPLOYER paid:
-		// `purchase` takes the player as an argument rather than using msg.sender,
-		// which is what lets a world set up an account that has never sent
-		// anything.
-		expect(reserve).toBe(config.data.sale.default.amount);
+		const avatars = (await read({
+			functionName: 'getAvatarsOf',
+			args: [player],
+		})) as readonly bigint[];
+		expect(avatars).toHaveLength(1);
 
-		// And the deployer holds none of it, which is the half that would be
-		// wrong if the rail credited the payer.
-		const payersReserve = (await (
-			world.env as unknown as {
-				read: (deployment: unknown, args: unknown) => Promise<bigint>;
-			}
-		).read(deployments.contracts.Game, {
-			functionName: 'getReserve',
-			args: [BigInt(DEPLOYER_ADDRESS)],
-		})) as bigint;
-		expect(payersReserve).toBe(0n);
+		// IN THE GAME'S CUSTODY AND PLAYABLE BY THE PLAYER, which is the pair
+		// that makes it a stake: the ERC721 belongs to the contract, so nobody can
+		// sell it out from under a commitment, and the game records who may act
+		// with it.
+		const owner = (await read({
+			functionName: 'getAvatarOwner',
+			args: [avatars[0]],
+		})) as `0x${string}`;
+		expect(owner.toLowerCase()).toBe(player.toLowerCase());
+
+		// And the payer plays nothing: `purchase` takes the owner as an argument
+		// rather than using msg.sender, which is what lets a world set up an
+		// account that has never sent anything.
+		const payersAvatars = (await read({
+			functionName: 'getAvatarsOf',
+			args: [DEPLOYER_ADDRESS],
+		})) as readonly bigint[];
+		expect(payersAvatars).toHaveLength(0);
 	});
 
 	/**
@@ -228,8 +240,8 @@ describe('this game\u2019s offline world', () => {
 	 * commit-reveal game: unanimity is satisfied by the only person present, and
 	 * two of the three conditions `advanceCycle` exists to enforce cannot be
 	 * reached at all. So the world plays every seat but one, and what makes them
-	 * members is precisely this call - `_addToReserve` starts waiting for anyone
-	 * holding a funded reserve.
+	 * members is precisely this call - here, custody of an avatar the sale mints
+	 * straight into the game, where upstream it is a funded reserve.
 	 *
 	 * THE COUNT IS READ OFF `getAttendance`, NOT OFF THE TABLE, and that is the
 	 * assertion rather than a detail of it. The table is a list this code built;
@@ -238,7 +250,7 @@ describe('this game\u2019s offline world', () => {
 	 * leave a table of N and an attendance of fewer, and only the second number
 	 * decides whether the game moves.
 	 */
-	async function stakesEverySeat(seats: number) {
+	async function enrolsEverySeat(seats: number) {
 		const human = '0x70997970C51812dc3A010C7d01b50e0d17dc79C8' as const;
 		const table = tableOf(seats);
 		world = await buildWorld({
@@ -259,17 +271,28 @@ describe('this game\u2019s offline world', () => {
 		})) as {waitedFor: bigint};
 		expect(attendance.waitedFor).toBe(BigInt(seats));
 
+		// AND EVERY SEAT THE WORLD PLAYS HAS AN IDENTITY TO PLAY AS, which
+		// upstream gets for nothing (there the identity is the address) and which
+		// here is the whole difference: an avatar that is not in custody is not an
+		// identity, so `offlineIdentityOf` throwing is a world with a member it
+		// cannot play.
 		for (const played of seatsPlayedByTheWorld(table)) {
-			const reserve = (await read(Game, {
-				functionName: 'getReserve',
-				args: [BigInt(played.address)],
-			})) as bigint;
-			expect(reserve, played.address).toBe(config.data.sale.default.amount);
+			const identity = await offlineIdentityOf({
+				env: world.env,
+				player: played.address,
+			});
+			const owner = (await read(Game, {
+				functionName: 'getAvatarOwner',
+				args: [identity],
+			})) as `0x${string}`;
+			expect(owner.toLowerCase(), played.address).toBe(
+				played.address.toLowerCase(),
+			);
 		}
 	}
 
-	it('stakes every seat at the table, because a cycle with one member hides nothing', async () => {
-		await stakesEverySeat(SEATS_BY_DEFAULT);
+	it('enrols every seat at the table, because a cycle with one member hides nothing', async () => {
+		await enrolsEverySeat(SEATS_BY_DEFAULT);
 	});
 
 	it('waits for exactly the table it was asked for, at a count that is not the default', async () => {
@@ -282,16 +305,16 @@ describe('this game\u2019s offline world', () => {
 		// on its own: the world's keys are derived per seat, so the largest table
 		// is the one that asks for the last of them.
 		expect(MOST_SEATS).toBeGreaterThan(SEATS_BY_DEFAULT);
-		await stakesEverySeat(MOST_SEATS);
+		await enrolsEverySeat(MOST_SEATS);
 	}, 60_000);
 
-	it('does NOT hand out a second stake when the world is restored', async () => {
+	it('does NOT hand out a second avatar when the world is restored', async () => {
 		// A boot is not always a FIRST boot. The chain and the deployment records
 		// both persist, so a reload restores the world, skips the deploy, and runs
-		// provisioning again. Measured in a browser before this was guarded: a
-		// reserve of 10 became 20 on the second load. A stake that can be refilled
-		// by pressing F5 is not a stake, and this game's whole design rests on
-		// something being lost by not revealing.
+		// provisioning again. Measured on `main` before this was guarded: a
+		// reserve of 10 became 20 on the second load. Here it would be a second
+		// identity every time, and an account that can mint another one by
+		// pressing F5 has nothing at stake in the first.
 		const player = '0x70997970C51812dc3A010C7d01b50e0d17dc79C8' as const;
 		world = await buildWorld({
 			provision: async ({env}) => {
@@ -303,15 +326,15 @@ describe('this game\u2019s offline world', () => {
 		await stakeForOfflinePlayer({env: world.env, player});
 		await stakeForOfflinePlayer({env: world.env, player});
 
-		const reserve = (await (
+		const avatars = (await (
 			world.env as unknown as {
-				read: (deployment: unknown, args: unknown) => Promise<bigint>;
+				read: (deployment: unknown, args: unknown) => Promise<unknown>;
 			}
 		).read(world.deployments.get().contracts.Game, {
-			functionName: 'getReserve',
-			args: [BigInt(player)],
-		})) as bigint;
-		expect(reserve).toBe(config.data.sale.default.amount);
+			functionName: 'getAvatarsOf',
+			args: [player],
+		})) as readonly bigint[];
+		expect(avatars).toHaveLength(1);
 	});
 });
 
@@ -492,13 +515,21 @@ describe('a table in this game\u2019s offline world', () => {
 			address,
 			abi: at.records.contracts.GameLobbyImplementation.abi,
 		};
+		// ON THIS BRANCH A SEAT IS AN AVATAR in the table's custody: one each.
 		const reserve = async () =>
-			(await read(Table, {
-				functionName: 'getReserve',
-				args: [BigInt(CREATOR.address)],
-			})) as bigint;
+			(
+				(await read(Table, {
+					functionName: 'getAvatarsOf',
+					args: [CREATOR.address],
+				})) as readonly bigint[]
+			).length;
 		const staked = await reserve();
-		expect(staked).toBe(config.data.sale.default.amount);
+		expect(staked).toBe(1);
+		await offlineIdentityOf({
+			env: world!.env,
+			player: CREATOR.address,
+			game: Table,
+		});
 
 		const again = await boot(at, seats);
 		expect(again.opened).toMatchObject({
