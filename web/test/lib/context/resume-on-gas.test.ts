@@ -22,7 +22,7 @@ import type {Action} from '#lib/world/commit-reveal.js';
 type State = SubmissionState<Action>;
 
 /**
- * The framework's wiring with the classification of the failure a game hands it, which
+ * The framework's wiring with THIS GAME'S classification of the failure, which
  * is exactly what the composition hands the skeleton: the error type the game
  * constructs at its own boundary, not a fresh look at the node's wording.
  */

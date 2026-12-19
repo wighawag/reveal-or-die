@@ -1,5 +1,4 @@
 import {describe, it, expect, afterEach} from 'vitest';
-import {get} from 'svelte/store';
 import {createContext} from '#lib/context/index.js';
 import {createEmbeddedWorld, type EmbeddedWorld} from '#lib/embedded/index.js';
 import buildTimeDeployments from '#lib/deployments.js';
@@ -33,8 +32,8 @@ import {encodeTableMode, AVATAR_MODE, ETH_MODE} from '#lib/world/table.js';
 
 // No `.svelte.` infix, so this runs in the `server` project: node, no DOM.
 // That is not a compromise, it is the harness this deserves - webevm's core
-// runs under node, so a WHOLE WORLD (a chain, a real deploy, a context built
-// on both) is testable without a browser.
+// runs under node, so a WHOLE WORLD (a chain, a real deploy, a context built on
+// both) is testable without a browser.
 //
 // WHAT IT IS FOR, given that `test/lib/offline-players.test.ts` beside it also
 // boots a world: this one is about the DATA and the WIRING rather than the
@@ -46,10 +45,7 @@ import {encodeTableMode, AVATAR_MODE, ETH_MODE} from '#lib/world/table.js';
 // indistinguishable. Here the chain id, the addresses and the records all
 // differ.
 
-const DEPLOYER =
-	'0xac0974bec39a17e36ba4a6b4d238ff944bacb478cbed5efcae784d7bf4f2ff80' as const;
-const ADMIN =
-	'0x59c6995e998f97a5a0044966f0945389dc9e86dae88c7a8412f4603b6b78690d' as const;
+const CHAIN_ID = 9007199254740123;
 const DEPLOYER_ADDRESS = '0xf39Fd6e51aad88F6F4ce6aB8827279cffFb92266';
 const PLAYER = '0x70997970C51812dc3A010C7d01b50e0d17dc79C8' as const;
 
@@ -65,8 +61,9 @@ async function buildWorld(overrides?: {provision?: Provision}) {
 	return createEmbeddedWorld({
 		chainId: CHAIN_ID,
 		chain: {
-			name: 'Embedded',
+			name: 'Offline',
 			nativeCurrency: {name: 'Ether', symbol: 'ETH', decimals: 18},
+			properties: {...config.chains[31337].properties},
 		},
 		rocketh: {config, extensions},
 		environment: OFFLINE_DEPLOYMENT.environment,
@@ -153,7 +150,7 @@ describe('this game’s offline world', () => {
 		// produce a context that behaves identically against one world and points
 		// at the wrong chain the moment there are two.
 		expect(context.deployments).toBe(world.deployments);
-		expect(get(context.deployments).chain.id).toBe(CHAIN_ID);
+		expect(context.deployments.get().chain.id).toBe(CHAIN_ID);
 		expect(context.publicClient.chain?.id).toBe(CHAIN_ID);
 	});
 
