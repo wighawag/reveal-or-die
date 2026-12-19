@@ -79,6 +79,5 @@ web/test/lib/context/resume-on-gas.test.ts             the game through the cont
 web/test/lib/context/setup-gate.test.ts                one transaction, one signature, one faucet claim; cycle
 web/test/lib/context/ssr-context.test.ts               a purchase that outlived its tab, recovered from the ledger
 web/test/lib/embedded/world.test.ts                    this game's offline world and its tables
-web/test/lib/offline-players.test.ts                   this game's offline seats
 web/test/lib/contracts-js-export.test.ts               the contracts package's sub-path export, through this game's package (reveal-or-die-contracts) and its own js/
 web/test/lib/app-world.ts                              the world test constants: this game's contracts package and its deploy scripts (read by the stem's offline-world.test.ts)
