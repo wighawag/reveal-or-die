@@ -67,7 +67,7 @@ export type Controls = {
 	 * Start listening to the keyboard and any gamepad. Returns the teardown.
 	 *
 	 * THE CALLER OWNS THE LIFETIME, and it is a real decision rather than a
-	 * detail - see `routes/play/+page.svelte`, which is where it is made and
+	 * detail - see `ui/Play.svelte`, which is where it is made and
 	 * where the reasoning is written down.
 	 */
 	listen(options?: {

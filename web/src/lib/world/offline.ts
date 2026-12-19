@@ -34,7 +34,7 @@ import {
 import {
 	createOfflinePlayers,
 	type OfflinePlayer,
-} from '#lib/offline-players.js';
+} from './offline-players.js';
 import {
 	createPlayedTurnStore,
 	RANDOM_LEVEL,
@@ -141,7 +141,7 @@ import {expectedContractNames} from '#lib/embedded/deployments.js';
  *    (`#lib/game/lobby`, wired to this world by `#lib/offline-lobby.js`), and it
  *    arrives here as a TABLE of seats; who is in each seat is
  *    `#lib/game/lobby/seats.js`, which is framework and shared, and what those
- *    seats DO is `#lib/offline-players.js`. What is decided here is what each of
+ *    seats DO is `#lib/world/offline-players.js`. What is decided here is what each of
  *    them is GIVEN and how this game spells who they are.
  *
  *    WHO THE CYCLE WAITS FOR IS DECIDED BY PROVISIONING ITSELF: under the

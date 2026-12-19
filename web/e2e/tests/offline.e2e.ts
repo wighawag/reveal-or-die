@@ -69,7 +69,7 @@ import {seatsPlayedByTheWorld, tableOf} from '../../src/lib/game/lobby/seats';
  * The avatars the world plays, computed the way the world computes them.
  *
  * `avatarIDFor` from the contracts package rather than `offlineIdentityOf` from
- * `#lib/offline.js`: they are the same function, and importing the world module
+ * `#lib/world/offline.js`: they are the same function, and importing the world module
  * into the playwright process would drag a chain implementation and an
  * IndexedDB persistence layer in with it for the sake of one line of
  * arithmetic.

@@ -11,7 +11,7 @@ import {
 	stakeForEveryoneAtTheTable,
 	stakeForEveryoneInTheWorld,
 	stakeForOfflinePlayer,
-} from '#lib/offline.js';
+} from '#lib/world/offline.js';
 import {
 	SEATS_BY_DEFAULT,
 	seatsPlayedByTheWorld,
@@ -248,7 +248,7 @@ describe('this game’s offline world', () => {
 
 /**
  * A TABLE IN THIS GAME'S OFFLINE WORLD (stratagems' plan, step OT3, OT3-3 to
- * OT3-5, OT3-12): the boot's chain half, as `#lib/offline.js` runs it, in node.
+ * OT3-5, OT3-12): the boot's chain half, as `#lib/world/offline.js` runs it, in node.
  * The table is created by the person's account (here a key, there the world's
  * wallet), every seat taken AT it by the mode's rail, started, and its address
  * recorded; a reload repeats nothing; a record the chain does not hold is

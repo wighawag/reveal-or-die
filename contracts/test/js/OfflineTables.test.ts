@@ -12,7 +12,7 @@ import {avatarIDFor, purchaseArgs} from '../../js/avatar-id.js';
  * OT3-4, OT3-8, OT3-12).
  *
  * The deploy the tab makes, under the `offline` environment itself (its data
- * is the contracts config's `offline` entries, which `web/src/lib/offline.ts`
+ * is the contracts config's `offline` entries, which `web/src/lib/world/offline.ts`
  * reads), so a table runs the world's clock: the Manual cycle with both
  * durations zero, every phase closed by its members and nobody waiting on a
  * clock. Its seats are taken by the offline rails: in avatar mode the deployer

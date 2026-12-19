@@ -135,7 +135,7 @@ export type OfflinePlayer = {
 	 */
 	level?: string;
 	privateKey: `0x${string}`;
-	/** The avatar id. Derived from the address; see `#lib/offline.js`. */
+	/** The avatar id. Derived from the address; see `#lib/world/offline.js`. */
 	identity: bigint;
 };
 

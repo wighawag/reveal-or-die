@@ -82,7 +82,7 @@ const TABLE_DEFAULT = {
  * WHAT THE OFFLINE WORLD CHANGES, and it is one decision rather than three:
  * the Manual cycle, whose durations the contract requires to be zero. A chain
  * in a tab has no clock between transactions, and a world (or a table in it)
- * is closed phase by phase by its members (`web/src/lib/offline.ts`, point 1).
+ * is closed phase by phase by its members (`web/src/lib/world/offline.ts`, point 1).
  */
 function offline<T extends object>(
 	entry: T,
@@ -306,7 +306,7 @@ export const config = {
 			},
 			default: GAME_DEFAULT,
 			/**
-			 * THE OFFLINE WORLD'S (`web/src/lib/offline.ts`, which reads this
+			 * THE OFFLINE WORLD'S (`web/src/lib/world/offline.ts`, which reads this
 			 * entry): the Manual cycle with both durations zero, everything else
 			 * the default's. Here rather than in the web, so that a contract test
 			 * deploying under the `offline` environment deploys exactly what the
@@ -332,7 +332,7 @@ export const config = {
 			default: TABLE_DEFAULT,
 			/**
 			 * A TABLE IN THE OFFLINE WORLD runs the world's clock, for the world's
-			 * reason (`web/src/lib/offline.ts`, point 1): the Manual cycle with both
+			 * reason (`web/src/lib/world/offline.ts`, point 1): the Manual cycle with both
 			 * durations zero, every phase closed by its members. The stake, the
 			 * moves and the one miss allowed are the default's (stratagems' plan,
 			 * step OT3, OT3-1).

@@ -27,7 +27,7 @@ import {zeroAddress} from 'viem';
  * Named 030_deploy_TABLES because `.offshoot-omissions` deletes the template's
  * `030_deploy_lobby.ts` by path on every cascade.
  *
- * The offline world imports its scripts one by one (`web/src/lib/offline.ts`)
+ * The offline world imports its scripts one by one (`web/src/lib/world/offline.ts`)
  * and this one among them: a table offline is offered the world's clock, the
  * Manual cycle with both durations zero, from `data.Table`'s `offline` entry
  * (stratagems' plan, step OT3, OT3-1).

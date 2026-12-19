@@ -26,9 +26,9 @@ import {
 	offlineIdentityOf,
 	playedByTheWorld,
 	stakeForOfflinePlayer,
-} from '#lib/offline.js';
+} from '#lib/world/offline.js';
 import {seatsPlayedByTheWorld, tableOf} from '#lib/game/lobby/seats.js';
-import {createOfflinePlayers, turnFor} from '#lib/offline-players.js';
+import {createOfflinePlayers, turnFor} from '#lib/world/offline-players.js';
 // The secret is the FRAMEWORK's now, and asserting against it here is the point
 // rather than an import detail: what a reload has to reproduce is what this
 // world actually committed with.

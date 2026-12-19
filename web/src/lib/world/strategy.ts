@@ -4,8 +4,8 @@
  *
  * THE ONE FILE A GAME REPLACES to give its world seats a mind. Everything
  * around it is this repo's and stays identical in every game built on it: the
- * lobby reads `AI_LEVELS` off `#lib/offline.js`, which takes them from here; the
- * world's pass (`#lib/offline-players.js`) asks the strategy for a seat whose level
+ * lobby reads `AI_LEVELS` off `#lib/world/offline.js`, which takes them from here; the
+ * world's pass (`#lib/world/offline-players.js`) asks the strategy for a seat whose level
  * is not `random`, stores the turn before it commits it, and opens it from the
  * store (`#lib/game/core/strategy.js`). A game whose world has no levels exports
  * none, as this one does, and the lobby offers no choice.

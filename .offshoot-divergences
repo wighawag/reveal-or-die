@@ -61,7 +61,7 @@ contracts/test/js/utils/index.ts                       the game's test harness o
 web/.env                                               the hosted wallet's host (accounts.etherplay.io)
 web/.gitignore                                         the sprites and the game's generated files, build output untracked
 web/.prettierignore                                    the generated deployments module, the asset pipeline's output
-web/package.json                                       the game's own web dependencies (the splash, ssl in dev), and `#app-specific` pointing at this game (src/lib/world/game.ts)
+web/package.json                                       the game's own web dependencies (the splash, ssl in dev), and `#app-specific` pointing at this game (src/lib/world/game.ts), with `#app-specific/offline` and `#app-specific/play` at its offline world and its page
 web/vite.config.ts                                     the game's vite config: ssl in dev, named-logs, the sprites built into the served folder
 web/src/web-config.json                                the brand: reveal-or-die's name, mark and description
 web/static/icon.svg                                    the game's mark
@@ -69,10 +69,7 @@ web/static/preview.png                                 the game's social preview
 web/src/lib/index.ts                                   `?logo` kept on links, which holds the splash on its stage
 web/src/lib/kit/environment.ts                         `browser` exported by the kit, for the splash (K3: the splash's home is with/pixi-js)
 web/src/routes/+layout.svelte                          the splash over everything until the game's art has arrived
-web/src/routes/play/+page.svelte                       the game's play page through the context
 web/src/lib/game/identity.ts                           a player is an avatar, the whole identity difference in one alias
-web/src/lib/offline.ts                                 this game's offline world on the template's steps (#lib/game/offline): its avatars, its tables in both modes, its funded key, its tables closed by the tab
-web/src/lib/offline-players.ts                         the offline seats of this game, committing at a table only while it plays
 
 # The e2e and the unit tests
 web/e2e/routes.ts                                      `MAIN_PAGE.write` is this game's revokeDelegate, its address argument made from the label
