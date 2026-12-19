@@ -563,9 +563,7 @@ describe('the played seats at a table', () => {
 		const env = w.env as unknown as Env;
 		const records = w.deployments.get();
 		// The clock the factory offers first: Manual, as the offline world's.
-		const clock = defaultTableClockOf(
-			gameLobby!.factory(records).linkedData,
-		);
+		const clock = defaultTableClockOf(gameLobby!.factory(records).linkedData);
 		const receipt = (await env.execute(env.get('GameTableFactory'), {
 			account: env.namedAccounts.deployer,
 			functionName: 'createGame',

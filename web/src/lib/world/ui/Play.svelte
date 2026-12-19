@@ -29,8 +29,8 @@
 
 	/**
 	 * The canvas is loaded dynamically, and only in the browser: on mount, which
- * runs only there (this component is under `lib`, where `$app/env` is not
- * imported: only `#lib/kit` names the framework).
+	 * runs only there (this component is under `lib`, where `$app/env` is not
+	 * imported: only `#lib/kit` names the framework).
 	 *
 	 * A static import would put it in the SERVER's module graph, and it renders
 	 * only in the browser anyway (a canvas host needs a real canvas), so the
@@ -84,7 +84,6 @@
 	 */
 	$effect(() => game.controls.listen());
 </script>
-
 
 <!--
 	The game fills the space the app shell leaves, rather than the whole viewport:
