@@ -158,18 +158,10 @@ describe('Playing offline', () => {
 		// is in that slot, so zero of them leaves a blank strip where the chrome
 		// should be, and two would put the app's account back on screen beside the
 		// world's. `layout-shell.e2e.ts` measures this attribute for the same reason.
-		//
-		// UNLESS THE GAME DECLARED NO NAVBAR HERE (`NO_CHROME` as its
-		// `OFFLINE_CHROME`): a game screen that is its own frame, whose slot holds
-		// the declared absence (`data-app-no-navbar`) and nothing else. The app's
-		// account is still absent, asserted above; the world's own navbar, which
-		// says the chain is in this tab, is the reference game's declaration.
-		const noChrome = (await page.locator('[data-app-no-navbar]').count()) > 0;
-		if (noChrome) {
-			await expect(page.locator('[data-app-navbar]')).toHaveCount(0);
-		} else {
-			await expect(page.locator('[data-app-navbar]')).toHaveCount(1);
-		}
+		// Unconditional, where the template allows a game that declares no chrome
+		// here: this game's world has its navbar.
+		await expect(page.locator('[data-app-navbar]')).toHaveCount(1);
+		await expect(page.getByTestId('offline-world-navbar')).toBeVisible();
 
 		// AND THE BOARD IS NOT GATED ON ANYTHING. There is nothing left to ask
 		// for: the world bought every seat an avatar and gave it gas during
