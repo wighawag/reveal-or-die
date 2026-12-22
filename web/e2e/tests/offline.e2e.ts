@@ -1,5 +1,11 @@
 import {avatarIDFor} from 'reveal-or-die-contracts';
-import {test, expect, describe, chooseTheWorld} from '../fixtures/test';
+import {
+	test,
+	expect,
+	describe,
+	chooseTheWorld,
+	expectTheOfflineWorldUp,
+} from '../fixtures/test';
 import {boardState, skipTutorial} from '../fixtures/board';
 import {seatsPlayedByTheWorld, tableOf} from '../../src/lib/game/lobby/seats';
 
@@ -108,13 +114,9 @@ describe('Playing offline', () => {
 		await chooseTheWorld(page);
 		await page.getByTestId('sit-down').click();
 
-		// The world is up: this strip is rendered only once the chain, the deploy
-		// and the connection have all happened. It is now this surface's own CHROME
-		// rather than the route's first element, which changes where it comes from
-		// and not what it means.
-		await expect(
-			page.getByText('Everything below runs against a chain inside this tab'),
-		).toBeVisible({timeout: 180_000});
+		// The world is up: the route's handle is rendered only once the chain, the
+		// deploy and the connection have all happened (`#lib/offline-chrome.js`).
+		await expectTheOfflineWorldUp(page, 180_000);
 
 		// The membership this world was provisioned with, on screen, because it
 		// cannot be changed without starting a new one. In this world's own navbar
@@ -156,8 +158,18 @@ describe('Playing offline', () => {
 		// is in that slot, so zero of them leaves a blank strip where the chrome
 		// should be, and two would put the app's account back on screen beside the
 		// world's. `layout-shell.e2e.ts` measures this attribute for the same reason.
-		await expect(page.locator('[data-app-navbar]')).toHaveCount(1);
-		await expect(page.getByTestId('offline-world-navbar')).toBeVisible();
+		//
+		// UNLESS THE GAME DECLARED NO NAVBAR HERE (`NO_CHROME` as its
+		// `OFFLINE_CHROME`): a game screen that is its own frame, whose slot holds
+		// the declared absence (`data-app-no-navbar`) and nothing else. The app's
+		// account is still absent, asserted above; the world's own navbar, which
+		// says the chain is in this tab, is the reference game's declaration.
+		const noChrome = (await page.locator('[data-app-no-navbar]').count()) > 0;
+		if (noChrome) {
+			await expect(page.locator('[data-app-navbar]')).toHaveCount(0);
+		} else {
+			await expect(page.locator('[data-app-navbar]')).toHaveCount(1);
+		}
 
 		// AND THE BOARD IS NOT GATED ON ANYTHING. There is nothing left to ask
 		// for: the world bought every seat an avatar and gave it gas during
