@@ -72,7 +72,7 @@ import {
 	createCycleAdvancer,
 	createCycleReader,
 	createDeadReleaser,
-	deadOnBoard,
+	deadToRelease,
 	THIS_CONTRACT_JUDGES_AN_ADVANCE,
 } from '#lib/world/advance.js';
 import {
@@ -437,12 +437,17 @@ export function createGameContext(core: CoreServices): GameContext {
 		},
 	);
 
-	// The dead the board shows, for the attendance reader to release. Bound
-	// once the board exists, which is after the reader is built: the framework
-	// builds the board from the same options object the reader is handed in.
+	// The dead the board shows, and the table's, for the attendance reader to
+	// release. The board is bound once it exists, which is after the reader is
+	// built: the framework builds it from the same options object the reader is
+	// handed in.
 	let boardNow: () => WorldState | undefined = () => undefined;
 	const releaseDead = createDeadReleaser(core, {
-		dead: () => deadOnBoard(boardNow()?.avatars.values() ?? []),
+		dead: () =>
+			deadToRelease({
+				onBoard: boardNow()?.avatars.values() ?? [],
+				table: worldTable && get(worldTable),
+			}),
 	});
 
 	// The commit-reveal wiring is the framework's; what follows is this game.

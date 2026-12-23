@@ -2,8 +2,10 @@ import {describe, expect, it} from 'vitest';
 import {writable} from 'svelte/store';
 import {
 	createAttendanceReader,
+	createCycleAdvancer,
 	createCycleReader,
 	createDeadReleaser,
+	deadToRelease,
 	deadOnBoard,
 	THIS_CONTRACT_JUDGES_AN_ADVANCE,
 } from '#lib/world/advance.js';
@@ -120,6 +122,8 @@ describe('releasing the dead', () => {
 		refuse?: (avatarID: bigint) => boolean;
 	}) {
 		const sent: bigint[] = [];
+		const metadata: unknown[] = [];
+		const connects: string[] = [];
 		const executor = {
 			status: params.ready === false ? 'not-ready' : 'ready',
 			account: '0x2222222222222222222222222222222222222222',
@@ -127,7 +131,10 @@ describe('releasing the dead', () => {
 				writeContract: async (request: {
 					functionName: string;
 					args: [bigint];
+					metadata?: unknown;
 				}) => {
+					metadata.push(request.metadata);
+					if (request.functionName === 'moveToNextPhase') return '0xabc';
 					expect(request.functionName).toBe('releaseDeadAvatar');
 					const [avatarID] = request.args;
 					if (params.refuse?.(avatarID)) {
@@ -139,7 +146,7 @@ describe('releasing the dead', () => {
 			},
 		};
 		const deps = {
-			connection: {ensureConnected: async () => {}},
+			connection: {ensureConnected: async () => void connects.push('asked')},
 			signerExecutor: writable(executor),
 			signerBalance: writable({step: 'Loaded', value: 1n}),
 			publicClient: {
@@ -149,7 +156,7 @@ describe('releasing the dead', () => {
 				get: () => ({contracts: {Game: {address: GAME, abi: []}}}),
 			},
 		} as never;
-		return {sent, deps};
+		return {sent, metadata, connects, deps};
 	}
 
 	it('names the avatars the board shows dead IN the world, and no others', () => {
@@ -161,6 +168,40 @@ describe('releasing the dead', () => {
 				{avatarID: 3n, inGame: false, life: 0},
 			]),
 		).toEqual([1n]);
+	});
+
+	it('names the dead of a table by its seats, wherever the camera is', () => {
+		// The page of a player who died sends nothing by itself any more (it has
+		// no living avatar, so no seat), and nobody else need be looking there.
+		const table = {
+			step: 'Loaded',
+			seats: [
+				{seat: 1n, inGame: true, life: 0},
+				{seat: 2n, inGame: true, life: 1},
+				{seat: 3n, inGame: false, life: 0},
+			],
+		} as never;
+		expect(deadToRelease({onBoard: [], table})).toEqual([1n]);
+		// and once each when the board shows it too
+		expect(
+			deadToRelease({
+				onBoard: [
+					{avatarID: 1n, inGame: true, life: 0},
+					{avatarID: 4n, inGame: true, life: 0},
+				],
+				table,
+			}),
+		).toEqual([1n, 4n]);
+		expect(
+			deadToRelease({onBoard: [], table: {step: 'Unloaded'} as never}),
+		).toEqual([]);
+		expect(deadToRelease({onBoard: [], table: undefined})).toEqual([]);
+	});
+
+	it('declares its failure benign: another page may have released it', async () => {
+		const {metadata, deps} = fakeSigner({});
+		await createDeadReleaser(deps, {dead: () => [4n]})();
+		expect(metadata).toEqual([{failureIsBenign: true}]);
 	});
 
 	it('sends one release per dead avatar, once, and says whether it sent', async () => {
@@ -203,5 +244,17 @@ describe('releasing the dead', () => {
 		// everyone has committed: nothing to release for
 		await read();
 		expect(asked).toBe(1);
+	});
+
+	it('and the advance: a benign failure, and nobody asked to connect', async () => {
+		const playing = fakeSigner({});
+		await createCycleAdvancer(playing.deps)();
+		expect(playing.metadata).toEqual([{failureIsBenign: true}]);
+
+		const watching = fakeSigner({ready: false});
+		await expect(createCycleAdvancer(watching.deps)()).rejects.toThrow(
+			/signing key/,
+		);
+		expect(watching.connects).toEqual([]);
 	});
 });

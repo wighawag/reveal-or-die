@@ -56,15 +56,18 @@
  * records: death is computed when asked) goes on being counted, and a cycle
  * that waits for everyone would wait for it forever. `releaseDeadAvatar` is
  * permissionless and checks the death itself; {@link createDeadReleaser} sends
- * it for every dead avatar the board shows, from the attendance reader, which
- * is only ever asked under a policy that advances.
+ * it for every dead avatar the board shows, and at a table for every dead seat,
+ * from the attendance reader, which is only ever asked under a policy that
+ * advances.
  */
 
 import {get} from 'svelte/store';
+import type {OperationDeclaration} from '#lib/account/AccountData.js';
 import type {Context} from '#lib/context/types.js';
 import type {Attendance} from '#lib/game/core/advance.js';
 import type {CycleReading} from '#lib/game/core/cycle.js';
 import {sendWorldTransaction} from './commit-reveal';
+import type {WorldTableState} from './table';
 
 /**
  * What the advance needs.
@@ -244,6 +247,28 @@ export function deadOnBoard(
 }
 
 /**
+ * Every avatar this page knows to be dead: those its board shows, and at a
+ * table those of its seats, WHEREVER THE CAMERA IS.
+ *
+ * The table's half is what keeps a Manual one moving. The player who died has no
+ * living avatar left, so holds no place among the members, and their page sends
+ * nothing by itself (`advanceOrderAt`), this release included; and a body out of
+ * every survivor's sight is on nobody's board.
+ */
+export function deadToRelease(params: {
+	onBoard: Parameters<typeof deadOnBoard>[0];
+	table: WorldTableState | undefined;
+}): bigint[] {
+	const seats = params.table?.step === 'Loaded' ? params.table.seats : [];
+	return [
+		...new Set([
+			...seats.filter((s) => s.inGame && s.life === 0).map((s) => s.seat),
+			...deadOnBoard(params.onBoard),
+		]),
+	];
+}
+
+/**
  * Stop the cycle waiting for the dead: `releaseDeadAvatar` for each avatar
  * `dead()` names, ONCE per avatar per session.
  *
@@ -257,11 +282,14 @@ export function deadOnBoard(
  * permissionless, checks the death on chain, and takes nothing from anybody,
  * so it is sent from the local signer without asking the player.
  *
- * WHAT IT CANNOT SEE IT CANNOT RELEASE. The board is the camera's zones, so a
- * body nobody looks at stays counted until someone does. Under a policy with a
- * clock that costs only the early advance; under the manual policy (the offline
- * world, where every seat releases itself as well) it would stop the cycle, and
- * a table will know its roster outright.
+ * WHAT IT CANNOT SEE IT CANNOT RELEASE. In the open world the board is the
+ * camera's zones, so a body nobody looks at stays counted until someone does.
+ * Under a policy with a clock that costs only the early advance; under the
+ * manual policy it would stop the cycle, but there every seat releases itself
+ * (the offline world) or the table names its dead ({@link deadToRelease}).
+ *
+ * ITS FAILURE IS DECLARED BENIGN, as the advance's is: every page of a table
+ * sees the same body, and all but one of their releases are refused.
  */
 export function createDeadReleaser(
 	deps: AdvanceDeps,
@@ -287,6 +315,7 @@ export function createDeadReleaser(
 						args: [avatarID],
 						account: executor.account,
 						chain: null,
+						metadata: {failureIsBenign: true} satisfies OperationDeclaration,
 					},
 					'The release of a dead avatar',
 				);
@@ -316,12 +345,15 @@ export function createDeadReleaser(
  * at all, so there is nothing for a stale one to get wrong. That is not true
  * under `timed`, where this function is never reached because the contract
  * refuses.
+ *
+ * It never asks anybody to connect, and its failure is declared benign so that it
+ * raises no error toast: both for the reasons the base's own advancer gives
+ * (`#lib/game/core/commit-reveal/advance.ts`).
  */
 export function createCycleAdvancer(
 	deps: AdvanceDeps,
 ): () => Promise<`0x${string}`> {
 	return async () => {
-		await deps.connection.ensureConnected();
 		const executor = get(deps.signerExecutor);
 		if (executor.status !== 'ready') {
 			// Thrown rather than returned quietly: the framework backs off on a
@@ -345,6 +377,7 @@ export function createCycleAdvancer(
 				args: [],
 				account: executor.account,
 				chain: null,
+				metadata: {failureIsBenign: true} satisfies OperationDeclaration,
 			},
 			'The cycle advance',
 		);
