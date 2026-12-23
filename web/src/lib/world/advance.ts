@@ -56,7 +56,7 @@
  * records: death is computed when asked) goes on being counted, and a cycle
  * that waits for everyone would wait for it forever. `releaseDeadAvatar` is
  * permissionless and checks the death itself; {@link createDeadReleaser} sends
- * it for every dead avatar the board shows, and at a table for every dead seat,
+ * it for every dead avatar the board shows, and at a table for every dead seat that entered,
  * from the attendance reader, which is only ever asked under a policy that
  * advances.
  */
@@ -196,7 +196,7 @@ export function createAttendanceReader(
 	deps: ReadDeps,
 	options?: {
 		/**
-		 * Release the dead the board shows, and say whether anything was sent.
+		 * Release the dead this page knows of, and say whether anything was sent.
 		 * Asked only while somebody waited for has not committed, which is the
 		 * one shortfall a dead member causes (a dead avatar cannot commit, so it
 		 * never holds up a reveal phase). See {@link createDeadReleaser}.
@@ -233,8 +233,10 @@ export function createAttendanceReader(
 /**
  * The avatars a board shows dead: in the world, with no life left.
  *
- * Out of the world an avatar cannot die (`_getResolvedAvatar` reads it as
- * alive), so `inGame` is part of the test exactly as it is of the contract's.
+ * In the open world an avatar out of it cannot die (`_getResolvedAvatar` reads it
+ * as alive). At a table a seat that never entered does, after its allowance, and
+ * the contract refuses its release all the same: it is the creator's to forfeit.
+ * So `inGame` is part of the test exactly as it is of the contract's.
  */
 export function deadOnBoard(
 	avatars: Iterable<{avatarID: bigint; inGame: boolean; life: number}>,
@@ -268,15 +270,20 @@ export function deadToRelease(params: {
 	];
 }
 
+/** How long after a release that failed this page tries it again. */
+const RELEASE_RETRY_MS = 30_000;
+
 /**
  * Stop the cycle waiting for the dead: `releaseDeadAvatar` for each avatar
- * `dead()` names, ONCE per avatar per session.
+ * `dead()` names, until one of this page's lands.
  *
- * ONCE, because the route refuses a second release (`NotInGame`) and a refused
- * send would be paid for at every poll; a reload tries once more, and is
- * refused at the estimate without sending anything. An attempt is only spent
- * when there is a key to send it with, so a dead avatar seen before sign-in is
- * still released after it.
+ * NOT AT EVERY POLL: the route refuses a second release (`NotInGame`), and a
+ * refused send may be paid for. So a send that failed is tried again only after
+ * {@link RELEASE_RETRY_MS}, by when a body somebody else released is no longer
+ * among the dead, or is refused at the estimate for nothing. It IS tried again,
+ * because a failure is as often this page's (no gas, a node that did not answer)
+ * and a Manual table waits for the dead for ever. No attempt is spent while there
+ * is no key to send it with.
  *
  * NOTHING HERE IS A MOVE, for the reason an advance is not one: the route is
  * permissionless, checks the death on chain, and takes nothing from anybody,
@@ -293,16 +300,22 @@ export function deadToRelease(params: {
  */
 export function createDeadReleaser(
 	deps: AdvanceDeps,
-	params: {dead: () => bigint[]},
+	params: {
+		dead: () => bigint[];
+		/** Injectable clock, for the tests. */
+		now?: () => number;
+	},
 ): () => Promise<boolean> {
-	const tried = new Set<bigint>();
+	const now = params.now ?? (() => Date.now());
+	/** When each may be tried again; never, for one released from here. */
+	const notBefore = new Map<bigint, number>();
 	return async () => {
 		const executor = get(deps.signerExecutor);
 		if (executor.status !== 'ready') return false;
 		let sent = false;
 		for (const avatarID of params.dead()) {
-			if (tried.has(avatarID)) continue;
-			tried.add(avatarID);
+			if (now() < (notBefore.get(avatarID) ?? 0)) continue;
+			notBefore.set(avatarID, Infinity);
 			const Game = deps.deployments.get().contracts.Game;
 			try {
 				await sendWorldTransaction(
@@ -321,8 +334,8 @@ export function createDeadReleaser(
 				);
 				sent = true;
 			} catch {
-				// Released already, by somebody else, or not dead after all: the
-				// chain has said no and there is nothing to retry.
+				// Released already, by somebody else, or this page could not send.
+				notBefore.set(avatarID, now() + RELEASE_RETRY_MS);
 			}
 		}
 		return sent;

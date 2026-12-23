@@ -218,6 +218,27 @@ describe('releasing the dead', () => {
 		expect(sent).toEqual([4n, 6n]);
 	});
 
+	it('tries again a while after a send that failed, and never after one that landed', async () => {
+		// a signer out of gas, a node that did not answer: with every survivor
+		// refused once and for ever, a Manual table would stop
+		let refuse = true;
+		let clock = 0;
+		const {sent, deps} = fakeSigner({refuse: () => refuse});
+		const release = createDeadReleaser(deps, {
+			dead: () => [4n],
+			now: () => clock,
+		});
+		expect(await release()).toBe(false);
+		refuse = false;
+		clock = 29_999;
+		expect(await release()).toBe(false);
+		clock = 30_000;
+		expect(await release()).toBe(true);
+		clock = 1_000_000;
+		expect(await release()).toBe(false);
+		expect(sent).toEqual([4n]);
+	});
+
 	it('spends no attempt while there is no key to send it with', async () => {
 		const {sent, deps} = fakeSigner({ready: false});
 		const release = createDeadReleaser(deps, {dead: () => [7n]});
