@@ -7,9 +7,6 @@ import type {
 	UserConfig,
 } from 'rocketh/types';
 
-// this one provide a protocol supporting private key as account
-import {privateKey} from '@rocketh/signer';
-
 import {parseEther} from 'viem';
 import {COMMIT_GAS, REVEAL_GAS} from '../js/gas.js';
 
@@ -339,9 +336,6 @@ export const config = {
 			 */
 			offline: offline(TABLE_DEFAULT),
 		},
-	},
-	signerProtocols: {
-		privateKey,
 	},
 } as const satisfies UserConfig;
 
