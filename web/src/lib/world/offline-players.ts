@@ -580,9 +580,10 @@ export function createOfflinePlayers(params: {
 			// NO DECLARED GAS LIMIT, which matches what the app's own adapter does
 			// here: this game declares no measured figures (the constants in
 			// `world/config.ts` only size the stipend), so the node estimates.
-			// Safe on this chain specifically - an estimate executes at the last
-			// mined block's timestamp, and a manual cycle reads no timestamp at
-			// all, so there is nothing for a frozen one to get wrong.
+			// Safe on this chain specifically: whatever block's timestamp an
+			// estimate executes at (the last mined block's before webevm 0.17,
+			// the next one's since), a manual cycle reads no timestamp at all,
+			// so there is nothing for a stale one to get wrong.
 			await send(player, {
 				functionName: 'reveal',
 				args: [player.identity, actions, secret, zeroAddress],
