@@ -352,9 +352,9 @@ export function createDeadReleaser(
  * is not racing a phase boundary because it IS the phase boundary, and a figure
  * measured for it would be a third number to keep in step for no benefit.
  *
- * Estimating is also safe on the chain this matters most on. An estimate
- * executes at the last mined block's timestamp, which on an automined tab-local
- * chain is frozen between transactions - and a manual cycle reads no timestamp
+ * Estimating is also safe on the chain this matters most on. Whatever block's
+ * timestamp an estimate executes at (on a tab-local chain the last mined block's
+ * before webevm 0.17, the next one's since), a manual cycle reads no timestamp
  * at all, so there is nothing for a stale one to get wrong. That is not true
  * under `timed`, where this function is never reached because the contract
  * refuses.
