@@ -34,9 +34,10 @@ import type {WorldConfig} from './config';
  *
  * A contract call with a value transfer, generously rounded: being short here
  * offers a payer who then fails in the wallet, while being generous only sends
- * someone to the other payment method a little early.
+ * someone to the other payment method a little early. For the dearest chain:
+ * 1,774,173 measured since Ethereum's Glamsterdam upgrade (427,973 before).
  */
-const PURCHASE_GAS = 400_000n;
+const PURCHASE_GAS = 1_900_000n;
 
 export function createAvatarAcquisition(params: {
 	config: WorldConfig;
@@ -153,5 +154,6 @@ export function createSeatAcquisition(params: {
 	};
 }
 
-const JOIN_GAS = 300_000n;
+/** The same for joining a table: 1,060,759 measured there (254,679 before). */
+const JOIN_GAS = 1_200_000n;
 const ZERO_ADDRESS = '0x0000000000000000000000000000000000000000' as const;
