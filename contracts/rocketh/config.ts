@@ -116,9 +116,52 @@ export const CYCLE_POLICY = {
  * with headroom, and why `GasBudget.test.ts` pins both. A turn of several chunks
  * is bounded per transaction by this, and as a whole by `expectedActionsPerTurn`
  * below.
+ *
+ * TWO OF EACH, BECAUSE CHAINS CHARGE ONE OF TWO PRICES. Ethereum's Glamsterdam
+ * upgrade makes new state several times dearer (EIP-8037, EIP-8038), and both
+ * worst cases are made of new state. Measured 2026-12-31, as the least LIMIT
+ * with which each succeeds (which is what a limit must cover, and is a few per
+ * cent above the gas used), on nodes of Base and of Sepolia, from the state this
+ * suite's local node had before it:
+ *
+ *                                        before       after
+ *   first commit PAYING A FRESH PAYEE    141,404      491,382
+ *   full fresh chunk, four zones         384,921    1,485,725
+ *
+ * One figure high enough for both would price a credit four times too
+ * dear on every chain that has not upgraded, and a game with bigger chunks could
+ * not have one at all: before the upgrade a chain refuses a transaction of more
+ * than 16,777,216 gas (EIP-7825). So the client takes the pair that holds where,
+ * and when, a transaction lands (`web/src/lib/core/connection/gas-rules.ts`): by
+ * the time of a chain's upgrade where it is known (`glamsterdamTime` in a
+ * chain's properties below, for one that is not listed there), by what its
+ * blocks carry where it is not.
+ *
+ * A chain with prices of its own (Base plans some) gets figures of its own: give
+ * its environment an entry in `data.Game` and `data.Lobby` below.
  */
 const COMMIT_GAS = 155_000n;
 const REVEAL_GAS = 425_000n;
+const COMMIT_GAS_AFTER_GLAMSTERDAM = 570_000n;
+const REVEAL_GAS_AFTER_GLAMSTERDAM = 1_710_000n;
+
+/** The gas figures of every deployment, as the client reads them. */
+const CLIENT_GAS = {
+	commitGas: COMMIT_GAS,
+	revealGas: REVEAL_GAS,
+	commitGasAfterGlamsterdam: COMMIT_GAS_AFTER_GLAMSTERDAM,
+	revealGasAfterGlamsterdam: REVEAL_GAS_AFTER_GLAMSTERDAM,
+} as const;
+
+/**
+ * What a credit stands for, on either side of the upgrade: a commit and a reveal
+ * step.
+ */
+const CREDITS = {
+	creditsGasMultiplier: COMMIT_GAS + REVEAL_GAS,
+	creditsGasMultiplierAfterGlamsterdam:
+		COMMIT_GAS_AFTER_GLAMSTERDAM + REVEAL_GAS_AFTER_GLAMSTERDAM,
+} as const;
 
 /**
  * How many actions a player is EXPECTED to submit in one turn.
@@ -209,7 +252,7 @@ export const config = {
 				// could not even authorise itself (measured in reveal-or-die's
 				// LAN rehearsal, 2026-11-04).
 				expectedWorstGasPrice: parseEther('1', 'gwei'),
-				creditsGasMultiplier: COMMIT_GAS + REVEAL_GAS,
+				...CREDITS,
 				supportsSendRawTransactionSync: false,
 			},
 		},
@@ -266,7 +309,7 @@ export const config = {
 				// measurement now, at the top of this file, and both are derived from
 				// it - so the client's reservation and the credit price move together
 				// and cannot drift apart per branch again.
-				creditsGasMultiplier: COMMIT_GAS + REVEAL_GAS,
+				...CREDITS,
 				supportsSendRawTransactionSync: false,
 			},
 			tags: ['local', 'memory', 'testnet'],
@@ -405,8 +448,7 @@ export const config = {
 				revealPhaseDuration: 10n,
 				actionsPerReveal: 4n,
 				cyclePolicy: CYCLE_POLICY.Timed,
-				commitGas: COMMIT_GAS,
-				revealGas: REVEAL_GAS,
+				...CLIENT_GAS,
 				expectedActionsPerTurn: EXPECTED_ACTIONS_PER_TURN,
 			},
 			default: {
@@ -414,8 +456,7 @@ export const config = {
 				revealPhaseDuration: 10n,
 				actionsPerReveal: 4n,
 				cyclePolicy: CYCLE_POLICY.Timed,
-				commitGas: COMMIT_GAS,
-				revealGas: REVEAL_GAS,
+				...CLIENT_GAS,
 				expectedActionsPerTurn: EXPECTED_ACTIONS_PER_TURN,
 			},
 		},
@@ -447,8 +488,7 @@ export const config = {
 				revealPhaseDuration: 15n,
 				actionsPerReveal: 4n,
 				cyclePolicy: CYCLE_POLICY.TimedWithEarlyAdvance,
-				commitGas: COMMIT_GAS,
-				revealGas: REVEAL_GAS,
+				...CLIENT_GAS,
 				expectedActionsPerTurn: EXPECTED_ACTIONS_PER_TURN,
 			},
 		},

@@ -29,9 +29,10 @@ import type {PlacementConfig} from './config';
  * with it - generously rounded. It is larger than the ERC20 figure upstream
  * because a mint writes more, and being short here offers a payer who then
  * fails in the wallet, while being generous only sends someone to the other
- * payment method a little early.
+ * payment method a little early. For the dearest chain: 1,410,828 measured for a
+ * table's purchase since Ethereum's Glamsterdam upgrade (337,288 before).
  */
-const PURCHASE_GAS = 600_000n;
+const PURCHASE_GAS = 1_500_000n;
 
 export function createStakeAcquisition(params: {
 	config: PlacementConfig;
@@ -44,7 +45,9 @@ export function createStakeAcquisition(params: {
 		address: config.sale.address,
 		functionName: table ? 'purchaseAt' : 'purchase',
 		price: config.sale.price,
-		stipend: config.sale.stipend,
+		get stipend() {
+			return config.sale.stipend;
+		},
 		gas: PURCHASE_GAS,
 		request: ({owner, stipendTo, stipend}) => ({
 			abi: deployments.contracts.GameAvatarSale.abi as Abi,
