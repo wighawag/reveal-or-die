@@ -7,6 +7,7 @@
  * the UI describing a different game from the one on chain.
  */
 import type {TypedDeployments} from '#lib/core/connection/types.js';
+import {gasRulesOf} from '#lib/core/connection/gas-rules.js';
 import {
 	bondForWholeChunks,
 	resolveCommitRevealConfig,
@@ -124,6 +125,8 @@ export function resolvePlacementConfig(
 	const worstGasPrice =
 		optionalBigInt(deployments.chain.properties, 'expectedWorstGasPrice') ?? 0n;
 
+	const rules = gasRulesOf(deployments.chain);
+
 	return {
 		...base,
 		placementCost: readBigInt(linkedData, 'placementCost'),
@@ -131,7 +134,10 @@ export function resolvePlacementConfig(
 			address: StakeSale.address,
 			price: readBigInt(saleData, 'price'),
 			amount: readBigInt(saleData, 'amount'),
-			stipend: signerStipend(base, worstGasPrice),
+			// Read when it is paid: it follows the chain's gas prices.
+			get stipend() {
+				return signerStipend(base, worstGasPrice, rules);
+			},
 		},
 		cellSize: 10,
 		camera: {
